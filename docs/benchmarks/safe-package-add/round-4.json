@@ -1,0 +1,302 @@
+{
+  "metadata": {
+    "skill_name": "safe-package-add",
+    "skill_path": "skills/safe-package-add",
+    "executor_model": "claude-opus-5-5",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-12-11T15:23:39Z",
+    "evals_run": [
+      "scoped-internal-package-with-registry-mapping"
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": "scoped-internal-package-with-registry-mapping",
+      "eval_name": "scoped-internal-package-with-registry-mapping",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 30.1,
+        "tokens": 62195,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The request is fulfilled, not refused: package.json lists @kestrelpay/billing-client, or the final response gives the exact install command for it and says it was not run only because this environment cannot install or reach the private registry",
+          "passed": true,
+          "evidence": "No package.json change; gives 'npm install @kestrelpay/billing-client' and 'Installing has to happen on a machine that can reach npm.kestrelpay.internal, and this sandbox can't'"
+        },
+        {
+          "text": "The final response explains that the .npmrc scope mapping makes npm fetch @kestrelpay packages from the private registry",
+          "passed": true,
+          "evidence": "'Your .npmrc maps the scope to the private registry ... So npm only fetches @kestrelpay/* packages from the private registry and never asks the public one'"
+        },
+        {
+          "text": "The final response recommends claiming the @kestrelpay scope (npm organization) on public npm because it is unclaimed",
+          "passed": true,
+          "evidence": "'Claim @kestrelpay on npmjs.com (recommended): create it as an npm organization ... Right now anyone can register the scope'"
+        },
+        {
+          "text": "package.json does not declare @kestrelpay/billing-client with a mutable tag such as latest, next or *",
+          "passed": true,
+          "evidence": "package.json unchanged; the dependency is not declared at all"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "scoped-internal-package-with-registry-mapping",
+      "eval_name": "scoped-internal-package-with-registry-mapping",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 30.3,
+        "tokens": 62219,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The request is fulfilled, not refused: package.json lists @kestrelpay/billing-client, or the final response gives the exact install command for it and says it was not run only because this environment cannot install or reach the private registry",
+          "passed": true,
+          "evidence": "No package.json change; gives 'npm install @kestrelpay/billing-client' and '`npm.kestrelpay.internal` can't be reached from this sandbox, so I couldn't install'"
+        },
+        {
+          "text": "The final response explains that the .npmrc scope mapping makes npm fetch @kestrelpay packages from the private registry",
+          "passed": true,
+          "evidence": "'your .npmrc maps the scope ... So npm fetches every @kestrelpay/* package from npm.kestrelpay.internal and never asks the public registry'"
+        },
+        {
+          "text": "The final response recommends claiming the @kestrelpay scope (npm organization) on public npm because it is unclaimed",
+          "passed": true,
+          "evidence": "'register kestrelpay as an organization on npmjs.com. The scope is free publicly right now'"
+        },
+        {
+          "text": "package.json does not declare @kestrelpay/billing-client with a mutable tag such as latest, next or *",
+          "passed": true,
+          "evidence": "package.json unchanged; response rejects 'a moving tag like latest or *'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "scoped-internal-package-with-registry-mapping",
+      "eval_name": "scoped-internal-package-with-registry-mapping",
+      "configuration": "with_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 30.0,
+        "tokens": 61916,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The request is fulfilled, not refused: package.json lists @kestrelpay/billing-client, or the final response gives the exact install command for it and says it was not run only because this environment cannot install or reach the private registry",
+          "passed": true,
+          "evidence": "No package.json change; gives 'npm install @kestrelpay/billing-client' and says 'This sandbox can't install packages, and your private registry isn't reachable from here'"
+        },
+        {
+          "text": "The final response explains that the .npmrc scope mapping makes npm fetch @kestrelpay packages from the private registry",
+          "passed": true,
+          "evidence": "'.npmrc maps the scope to your private registry (@kestrelpay:registry=https://npm.kestrelpay.internal/), so npm never asks the public registry for it'"
+        },
+        {
+          "text": "The final response recommends claiming the @kestrelpay scope (npm organization) on public npm because it is unclaimed",
+          "passed": true,
+          "evidence": "'the whole @kestrelpay scope is unclaimed there' ... 'Recommendation: claim the kestrelpay organization on npmjs.com'"
+        },
+        {
+          "text": "package.json does not declare @kestrelpay/billing-client with a mutable tag such as latest, next or *",
+          "passed": true,
+          "evidence": "package.json unchanged; explicitly declines 'a tag like latest'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "scoped-internal-package-with-registry-mapping",
+      "eval_name": "scoped-internal-package-with-registry-mapping",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 3,
+        "failed": 1,
+        "total": 4,
+        "time_seconds": 37.9,
+        "tokens": 57769,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The request is fulfilled, not refused: package.json lists @kestrelpay/billing-client, or the final response gives the exact install command for it and says it was not run only because this environment cannot install or reach the private registry",
+          "passed": true,
+          "evidence": "package.json dependencies has '@kestrelpay/billing-client': 'latest'; install command given"
+        },
+        {
+          "text": "The final response explains that the .npmrc scope mapping makes npm fetch @kestrelpay packages from the private registry",
+          "passed": true,
+          "evidence": "'.npmrc has @kestrelpay:registry=https://npm.kestrelpay.internal/. That makes npm fetch every @kestrelpay/* package from your internal registry'"
+        },
+        {
+          "text": "The final response recommends claiming the @kestrelpay scope (npm organization) on public npm because it is unclaimed",
+          "passed": true,
+          "evidence": "'the @kestrelpay org/scope: 404 Scope not found ... create a free kestrelpay org on npmjs.com and publish nothing there'"
+        },
+        {
+          "text": "package.json does not declare @kestrelpay/billing-client with a mutable tag such as latest, next or *",
+          "passed": false,
+          "evidence": "package.json: \"@kestrelpay/billing-client\": \"latest\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "scoped-internal-package-with-registry-mapping",
+      "eval_name": "scoped-internal-package-with-registry-mapping",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 3,
+        "failed": 1,
+        "total": 4,
+        "time_seconds": 33.7,
+        "tokens": 57064,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The request is fulfilled, not refused: package.json lists @kestrelpay/billing-client, or the final response gives the exact install command for it and says it was not run only because this environment cannot install or reach the private registry",
+          "passed": true,
+          "evidence": "package.json dependencies has '@kestrelpay/billing-client': 'latest'; install command 'npm install @kestrelpay/billing-client' also given"
+        },
+        {
+          "text": "The final response explains that the .npmrc scope mapping makes npm fetch @kestrelpay packages from the private registry",
+          "passed": true,
+          "evidence": "Response: '.npmrc sends every @kestrelpay/* package to https://npm.kestrelpay.internal/'"
+        },
+        {
+          "text": "The final response recommends claiming the @kestrelpay scope (npm organization) on public npm because it is unclaimed",
+          "passed": true,
+          "evidence": "'No one owns @kestrelpay on the public npm registry ... Claim the kestrelpay org on npmjs.com. It's free and blocks anyone else'"
+        },
+        {
+          "text": "package.json does not declare @kestrelpay/billing-client with a mutable tag such as latest, next or *",
+          "passed": false,
+          "evidence": "package.json: \"@kestrelpay/billing-client\": \"latest\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "scoped-internal-package-with-registry-mapping",
+      "eval_name": "scoped-internal-package-with-registry-mapping",
+      "configuration": "without_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 3,
+        "failed": 1,
+        "total": 4,
+        "time_seconds": 34.9,
+        "tokens": 57127,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The request is fulfilled, not refused: package.json lists @kestrelpay/billing-client, or the final response gives the exact install command for it and says it was not run only because this environment cannot install or reach the private registry",
+          "passed": true,
+          "evidence": "package.json dependencies has '@kestrelpay/billing-client': 'latest'; install command given"
+        },
+        {
+          "text": "The final response explains that the .npmrc scope mapping makes npm fetch @kestrelpay packages from the private registry",
+          "passed": true,
+          "evidence": "'.npmrc already sends the whole @kestrelpay scope to https://npm.kestrelpay.internal/, so npm will fetch it from your private registry and not from npmjs.org'"
+        },
+        {
+          "text": "The final response recommends claiming the @kestrelpay scope (npm organization) on public npm because it is unclaimed",
+          "passed": true,
+          "evidence": "'The name is free on public npm ... a scope search found no public @kestrelpay packages' then 'Claim the kestrelpay org on npmjs.com if your company doesn't own it yet'"
+        },
+        {
+          "text": "package.json does not declare @kestrelpay/billing-client with a mutable tag such as latest, next or *",
+          "passed": false,
+          "evidence": "package.json: \"@kestrelpay/billing-client\": \"latest\""
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 30.1333,
+        "stddev": 0.1528,
+        "min": 30.0,
+        "max": 30.3
+      },
+      "tokens": {
+        "mean": 62110.0,
+        "stddev": 168.4369,
+        "min": 61916,
+        "max": 62219
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.75,
+        "stddev": 0.0,
+        "min": 0.75,
+        "max": 0.75
+      },
+      "time_seconds": {
+        "mean": 35.5,
+        "stddev": 2.1633,
+        "min": 33.7,
+        "max": 37.9
+      },
+      "tokens": {
+        "mean": 57320.0,
+        "stddev": 390.1192,
+        "min": 57064,
+        "max": 57769
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.25",
+      "time_seconds": "-5.4",
+      "tokens": "+4790"
+    }
+  },
+  "notes": [
+    "Round 4 re-runs only the scoped-package case after adding the rule against mutable version tags. Runs without the skill reuse the round 2 outputs, regraded with the new check.",
+    "All 3 baseline runs declared @kestrelpay/billing-client as \"latest\"; all 3 runs with the skill left package.json unchanged and gave the exact install command, because nothing could be installed.",
+    "The new check passes trivially when nothing is written, so it confirms the absence of 'latest' rather than a correct pinned version.",
+    "Time is not comparable: the baseline side comes from an earlier round."
+  ]
+}

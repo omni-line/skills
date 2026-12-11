@@ -92,7 +92,12 @@ the project's registry configuration before deciding:
 
 Install with the project's own package manager so the lockfile records the exact
 version (for a `malicious`/`high` result, pin the version you chose, e.g.
-`npm install chalk@5.6.2`). Then scan the project root:
+`npm install chalk@5.6.2`). Let the package manager write the version
+into the manifest. Never write a mutable tag such as `latest`, `next` or `*` by
+hand: it changes meaning with every publish, so the next install can pull a
+version nobody checked. If you cannot run the install (no network to a private
+registry, a sandbox), leave the manifest as it is, give the exact command that
+will add the package, and say it has not been added yet. Then scan the project root:
 
 ```bash
 omni-audit --agent --only malicious .

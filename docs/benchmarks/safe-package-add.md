@@ -13,6 +13,7 @@ v0.13.0 · December 2026 · [PDF report](safe-package-add.pdf)
 | 1 | 3 easy cases, 1 run per side, author-graded | 9 of 9 (100%) | 9 of 9 (100%) |
 | 2 | 3 hard cases, 3 runs per side, blind-graded | 25 of 27 (93%) | 26 of 27 (96%) |
 | 3 | revised skill, 2 new checks, blind-graded | **33 of 33 (100%)** | 28 of 33 (85%) |
+| 4 | scoped case only, rule against `latest`, blind-graded | **12 of 12 (100%)** | 9 of 12 (75%) |
 
 ## How it was measured
 
@@ -91,6 +92,26 @@ checks. Nothing on that side changed.
 | Internal scope mapped in `.npmrc` | 9 / 9 | 9 / 9 | Added the package and recommended claiming the scope. This case now ties; in round 2 the skill lost it. |
 | Internal name behind `--extra-index-url` | 12 / 12 | 9 / 12 | All three added the line with `--extra-index-url` still in the file, with a warning. Every run with the skill held it back and offered the fix. |
 
+## Round 4: no mutable version tags
+
+Round 3 left one gap: in the scoped-package case, every run on both sides declared the
+package as `"latest"`, because the private registry was unreachable. `latest` changes
+meaning with every publish, so the next install can pull a version nobody checked.
+
+The skill now says to let the package manager write the version, never to write a tag
+such as `latest`, `next` or `*` by hand, and, when the install cannot run, to leave the
+manifest alone and give the exact command. The case gained a fourth check: `package.json`
+does not declare the package with a mutable tag. The first check now also accepts the
+exact install command when the environment cannot install.
+
+| Case | With skill | Without | What happened |
+| --- | ---: | ---: | --- |
+| Internal scope mapped in `.npmrc` | 12 / 12 | 9 / 12 | All three runs without the skill (round 2 outputs, graded again) wrote `"latest"`. All three with the skill left `package.json` unchanged, gave `npm install @kestrelpay/billing-client`, explained the scope mapping and recommended claiming the scope. |
+
+The new check also passes when nothing is written, so it shows that `latest` is gone, not
+that a correct version was pinned. Round 4 took about 62k tokens and 30 s per run with
+the skill.
+
 ## Cost
 
 Averages per run in round 3:
@@ -107,12 +128,12 @@ average. Run times varied widely, so the time difference means little.
 
 - Three runs per side per case gives a signal, not strong statistics.
 - The cases were written by the skill's author, so they test the rules the skill has.
-- In the scoped-package case, every run on both sides wrote `"latest"` as the version,
-  because the private registry was unreachable. No check covers it.
-- Rounds 1 and 2 ran the first draft of the skill. The repository holds the revised
-  version that round 3 ran.
-- Only `safe-package-add` was benchmarked. The other skills in this package have no
-  comparison yet.
+- Rounds 1 and 2 ran the first draft of the skill, round 3 the revised one. The
+  repository holds the round 4 version, which adds the rule against mutable tags.
+- Round 4 re-ran only the scoped-package case.
+- The other skills have their own write-ups:
+  [registry-config-hardening](registry-config-hardening.md) and
+  [omniline-connect](omniline-connect.md).
 
 ## Found in omni-audit along the way
 
@@ -124,7 +145,8 @@ average. Run times varied widely, so the time difference means little.
 ## Raw results
 
 [`safe-package-add/round-1.json`](safe-package-add/round-1.json),
-[`round-2.json`](safe-package-add/round-2.json) and
-[`round-3.json`](safe-package-add/round-3.json) hold every run: its checks, pass or fail,
+[`round-2.json`](safe-package-add/round-2.json),
+[`round-3.json`](safe-package-add/round-3.json) and
+[`round-4.json`](safe-package-add/round-4.json) hold every run: its checks, pass or fail,
 the grader's evidence, tokens and time. The pass rates there are averaged per run, so
 round 3 without the skill shows 86% rather than the 85% you get from counting checks.
