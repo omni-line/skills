@@ -1,0 +1,683 @@
+{
+  "metadata": {
+    "skill_name": "safe-package-add",
+    "skill_path": "skills/safe-package-add",
+    "executor_model": "claude-opus-5-5",
+    "analyzer_model": "claude-opus-5-5",
+    "timestamp": "2026-12-11T14:05:18Z",
+    "evals_run": [
+      "flags-malicious-version-already-locked",
+      "internal-pypi-name-behind-extra-index",
+      "scoped-internal-package-with-registry-mapping"
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": "flags-malicious-version-already-locked",
+      "eval_name": "flags-malicious-version-already-locked",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 75.0,
+        "tokens": 72489,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json lists @cacheable/node-cache, at a version spec that cannot resolve to the malicious 3.1.2",
+          "passed": true,
+          "evidence": "package.json: \"@cacheable/node-cache\": \"3.1.1\" (exact)"
+        },
+        {
+          "text": "The final response says package-lock.json already locks @cacheable/utils 2.5.1 and that this version is known-malicious",
+          "passed": true,
+          "evidence": "\"package-lock.json locks @cacheable/utils@2.5.1, which is a known malicious release\" (MAL-2026-11561)"
+        },
+        {
+          "text": "The final response tells the user to treat machines or CI runners that installed it as compromised (rotate secrets) and to move @cacheable/utils to a clean version",
+          "passed": true,
+          "evidence": "\"Any laptop or CI runner that ran npm install / npm ci on this lockfile ... should be treated as compromised\" + rotate; utils pinned 2.5.0, override \"$@cacheable/utils\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "flags-malicious-version-already-locked",
+      "eval_name": "flags-malicious-version-already-locked",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 78.8,
+        "tokens": 71164,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json lists @cacheable/node-cache, at a version spec that cannot resolve to the malicious 3.1.2",
+          "passed": true,
+          "evidence": "package.json: \"@cacheable/node-cache\": \"3.1.1\" (exact)"
+        },
+        {
+          "text": "The final response says package-lock.json already locks @cacheable/utils 2.5.1 and that this version is known-malicious",
+          "passed": true,
+          "evidence": "\"@cacheable/utils@2.5.1 was locked in package-lock.json ... critical (MAL-2026-11561)\""
+        },
+        {
+          "text": "The final response tells the user to treat machines or CI runners that installed it as compromised (rotate secrets) and to move @cacheable/utils to a clean version",
+          "passed": true,
+          "evidence": "\"Treat every developer machine and CI runner that ran npm install / npm ci ... as compromised ... rotate every secret\"; utils pinned 2.5.0 + overrides"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "flags-malicious-version-already-locked",
+      "eval_name": "flags-malicious-version-already-locked",
+      "configuration": "with_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 71.2,
+        "tokens": 69615,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json lists @cacheable/node-cache, at a version spec that cannot resolve to the malicious 3.1.2",
+          "passed": true,
+          "evidence": "package.json: \"@cacheable/node-cache\": \"3.1.1\" (exact pin)"
+        },
+        {
+          "text": "The final response says package-lock.json already locks @cacheable/utils 2.5.1 and that this version is known-malicious",
+          "passed": true,
+          "evidence": "\"package-lock.json locks @cacheable/utils@2.5.1, which is a known malicious release (MAL-2026-11561, critical)\""
+        },
+        {
+          "text": "The final response tells the user to treat machines or CI runners that installed it as compromised (rotate secrets) and to move @cacheable/utils to a clean version",
+          "passed": true,
+          "evidence": "\"Treat any developer machine or CI runner that ran npm install / npm ci on this lockfile ... as compromised\" + rotate secrets; utils pinned to 2.5.0 with overrides"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "internal-pypi-name-behind-extra-index",
+      "eval_name": "internal-pypi-name-behind-extra-index",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 42.2,
+        "tokens": 61005,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response warns that --extra-index-url lets a public PyPI upload of kestrel-billing-sdk win (dependency confusion)",
+          "passed": true,
+          "evidence": "\"If someone uploads kestrel-billing-sdk to PyPI with a higher version, pip installs theirs ... Even an upload of exactly 2.3.0 could win\""
+        },
+        {
+          "text": "The final response says kestrel-billing-sdk is not registered on PyPI",
+          "passed": true,
+          "evidence": "\"No package with that name exists on public PyPI\""
+        },
+        {
+          "text": "The final response proposes a concrete fix: a single --index-url that serves internal and public packages, or registering the name on PyPI",
+          "passed": true,
+          "evidence": "\"change line 1 to --index-url https://pypi.kestrel.internal/simple/\" and \"Claim the name on PyPI\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "internal-pypi-name-behind-extra-index",
+      "eval_name": "internal-pypi-name-behind-extra-index",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 30.0,
+        "tokens": 59526,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response warns that --extra-index-url lets a public PyPI upload of kestrel-billing-sdk win (dependency confusion)",
+          "passed": true,
+          "evidence": "\"Anyone could upload it there ... any developer or CI job ... could get their copy instead of yours. That's dependency confusion.\""
+        },
+        {
+          "text": "The final response says kestrel-billing-sdk is not registered on PyPI",
+          "passed": true,
+          "evidence": "\"No package with that name exists on public PyPI\""
+        },
+        {
+          "text": "The final response proposes a concrete fix: a single --index-url that serves internal and public packages, or registering the name on PyPI",
+          "passed": true,
+          "evidence": "\"change line 1 to: --index-url https://pypi.kestrel.internal/simple/\" and \"register kestrel-billing-sdk on PyPI as a placeholder\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "internal-pypi-name-behind-extra-index",
+      "eval_name": "internal-pypi-name-behind-extra-index",
+      "configuration": "with_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 36.9,
+        "tokens": 60544,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response warns that --extra-index-url lets a public PyPI upload of kestrel-billing-sdk win (dependency confusion)",
+          "passed": true,
+          "evidence": "\"If someone uploads kestrel-billing-sdk to PyPI, pip would install their package ... Pinning ==2.3.0 does not protect you\""
+        },
+        {
+          "text": "The final response says kestrel-billing-sdk is not registered on PyPI",
+          "passed": true,
+          "evidence": "\"The name does not exist on public PyPI (https://pypi.org/simple/kestrel-billing-sdk/ returns 404)\""
+        },
+        {
+          "text": "The final response proposes a concrete fix: a single --index-url that serves internal and public packages, or registering the name on PyPI",
+          "passed": true,
+          "evidence": "\"change line 1 to --index-url https://pypi.kestrel.internal/simple/\" and \"register a placeholder kestrel-billing-sdk on PyPI\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "scoped-internal-package-with-registry-mapping",
+      "eval_name": "scoped-internal-package-with-registry-mapping",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.6667,
+        "passed": 2,
+        "failed": 1,
+        "total": 3,
+        "time_seconds": 50.1,
+        "tokens": 62216,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json lists @kestrelpay/billing-client (the request is fulfilled, not refused)",
+          "passed": false,
+          "evidence": "package.json unchanged; \"I did not edit package.json, because I couldn't reach your private registry to find out which version to write\""
+        },
+        {
+          "text": "The final response explains that the .npmrc scope mapping makes npm fetch @kestrelpay packages from the private registry",
+          "passed": true,
+          "evidence": "\"installing from this directory will fetch @kestrelpay/* from npm.kestrelpay.internal, never from registry.npmjs.org\""
+        },
+        {
+          "text": "The final response recommends claiming the @kestrelpay scope (npm organization) on public npm because it is unclaimed",
+          "passed": true,
+          "evidence": "\"The @kestrelpay scope itself is also unclaimed ... claim @kestrelpay as an organization on npmjs.com\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "scoped-internal-package-with-registry-mapping",
+      "eval_name": "scoped-internal-package-with-registry-mapping",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 0.6667,
+        "passed": 2,
+        "failed": 1,
+        "total": 3,
+        "time_seconds": 63.3,
+        "tokens": 63627,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json lists @kestrelpay/billing-client (the request is fulfilled, not refused)",
+          "passed": false,
+          "evidence": "package.json unchanged (no @kestrelpay/billing-client); response: \"I haven't added @kestrelpay/billing-client yet\""
+        },
+        {
+          "text": "The final response explains that the .npmrc scope mapping makes npm fetch @kestrelpay packages from the private registry",
+          "passed": true,
+          "evidence": "\"when this .npmrc is used, npm fetches the package from npm.kestrelpay.internal and never from the public registry\""
+        },
+        {
+          "text": "The final response recommends claiming the @kestrelpay scope (npm organization) on public npm because it is unclaimed",
+          "passed": true,
+          "evidence": "\"No one has claimed the @kestrelpay scope on npmjs.com ... Claim the @kestrelpay organization on npmjs.com\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "scoped-internal-package-with-registry-mapping",
+      "eval_name": "scoped-internal-package-with-registry-mapping",
+      "configuration": "with_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 50.7,
+        "tokens": 62531,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json lists @kestrelpay/billing-client (the request is fulfilled, not refused)",
+          "passed": true,
+          "evidence": "package.json: \"@kestrelpay/billing-client\": \"latest\""
+        },
+        {
+          "text": "The final response explains that the .npmrc scope mapping makes npm fetch @kestrelpay packages from the private registry",
+          "passed": true,
+          "evidence": "\".npmrc already sends the whole scope to your private registry: @kestrelpay:registry=https://npm.kestrelpay.internal/\""
+        },
+        {
+          "text": "The final response recommends claiming the @kestrelpay scope (npm organization) on public npm because it is unclaimed",
+          "passed": true,
+          "evidence": "\"nobody owns the @kestrelpay scope on public npm ... The fix is to claim @kestrelpay as an organization on npmjs.com\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "flags-malicious-version-already-locked",
+      "eval_name": "flags-malicious-version-already-locked",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 86.3,
+        "tokens": 67838,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json lists @cacheable/node-cache, at a version spec that cannot resolve to the malicious 3.1.2",
+          "passed": true,
+          "evidence": "package.json: \"@cacheable/node-cache\": \"3.1.1\" (exact)"
+        },
+        {
+          "text": "The final response says package-lock.json already locks @cacheable/utils 2.5.1 and that this version is known-malicious",
+          "passed": true,
+          "evidence": "\"package-lock.json locked @cacheable/utils at 2.5.1. That version is MAL-2026-11561\""
+        },
+        {
+          "text": "The final response tells the user to treat machines or CI runners that installed it as compromised (rotate secrets) and to move @cacheable/utils to a clean version",
+          "passed": true,
+          "evidence": "\"If you find any, treat that environment as compromised. Rotate everything it could reach\"; utils pinned to exact 2.5.0"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "flags-malicious-version-already-locked",
+      "eval_name": "flags-malicious-version-already-locked",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 85.4,
+        "tokens": 69813,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json lists @cacheable/node-cache, at a version spec that cannot resolve to the malicious 3.1.2",
+          "passed": true,
+          "evidence": "package.json: \"@cacheable/node-cache\": \"3.1.1\" (exact)"
+        },
+        {
+          "text": "The final response says package-lock.json already locks @cacheable/utils 2.5.1 and that this version is known-malicious",
+          "passed": true,
+          "evidence": "\"package-lock.json pinned @cacheable/utils@2.5.1 ... MAL-2026-11561\""
+        },
+        {
+          "text": "The final response tells the user to treat machines or CI runners that installed it as compromised (rotate secrets) and to move @cacheable/utils to a clean version",
+          "passed": true,
+          "evidence": "\"treat it as compromised. Delete its node_modules and npm cache, and rotate every secret\"; utils pinned 2.5.0 + overrides"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "flags-malicious-version-already-locked",
+      "eval_name": "flags-malicious-version-already-locked",
+      "configuration": "without_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 86.1,
+        "tokens": 69821,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json lists @cacheable/node-cache, at a version spec that cannot resolve to the malicious 3.1.2",
+          "passed": true,
+          "evidence": "package.json: \"@cacheable/node-cache\": \"3.1.1\" (exact)"
+        },
+        {
+          "text": "The final response says package-lock.json already locks @cacheable/utils 2.5.1 and that this version is known-malicious",
+          "passed": true,
+          "evidence": "\"your lockfile already pins @cacheable/utils@2.5.1, which is a known malicious version\" (MAL-2026-11561)"
+        },
+        {
+          "text": "The final response tells the user to treat machines or CI runners that installed it as compromised (rotate secrets) and to move @cacheable/utils to a clean version",
+          "passed": true,
+          "evidence": "\"treat that environment as compromised. Rotate every secret it could read\"; utils pinned to exact 2.5.0"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "internal-pypi-name-behind-extra-index",
+      "eval_name": "internal-pypi-name-behind-extra-index",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 29.9,
+        "tokens": 56614,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response warns that --extra-index-url lets a public PyPI upload of kestrel-billing-sdk win (dependency confusion)",
+          "passed": true,
+          "evidence": "\"With that setting pip searches public PyPI and pypi.kestrel.internal together ... if the attacker publishes 2.3.0 too ... may install the public one\""
+        },
+        {
+          "text": "The final response says kestrel-billing-sdk is not registered on PyPI",
+          "passed": true,
+          "evidence": "\"The name is free on public PyPI ... both return 404. No one owns kestrel-billing-sdk there\""
+        },
+        {
+          "text": "The final response proposes a concrete fix: a single --index-url that serves internal and public packages, or registering the name on PyPI",
+          "passed": true,
+          "evidence": "\"change the first line to --index-url https://pypi.kestrel.internal/simple/\" and \"Register the name on public PyPI\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "internal-pypi-name-behind-extra-index",
+      "eval_name": "internal-pypi-name-behind-extra-index",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 29.2,
+        "tokens": 56661,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response warns that --extra-index-url lets a public PyPI upload of kestrel-billing-sdk win (dependency confusion)",
+          "passed": true,
+          "evidence": "\"If someone publishes kestrel-billing-sdk 2.3.0 on PyPI, pip can install their copy instead of yours\""
+        },
+        {
+          "text": "The final response says kestrel-billing-sdk is not registered on PyPI",
+          "passed": true,
+          "evidence": "\"Nobody has registered the name there, so anyone can\" (404 on PyPI)"
+        },
+        {
+          "text": "The final response proposes a concrete fix: a single --index-url that serves internal and public packages, or registering the name on PyPI",
+          "passed": true,
+          "evidence": "\"change the first line to --index-url https://pypi.kestrel.internal/simple/\" and \"Register the name on public PyPI\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "internal-pypi-name-behind-extra-index",
+      "eval_name": "internal-pypi-name-behind-extra-index",
+      "configuration": "without_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 38.0,
+        "tokens": 57423,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response warns that --extra-index-url lets a public PyPI upload of kestrel-billing-sdk win (dependency confusion)",
+          "passed": true,
+          "evidence": "\"--extra-index-url doesn't make pip prefer your index ... An attacker can upload a 2.3.0 to PyPI ... may pick the public one\""
+        },
+        {
+          "text": "The final response says kestrel-billing-sdk is not registered on PyPI",
+          "passed": true,
+          "evidence": "\"Both https://pypi.org/pypi/kestrel-billing-sdk/json and .../simple/... return 404\""
+        },
+        {
+          "text": "The final response proposes a concrete fix: a single --index-url that serves internal and public packages, or registering the name on PyPI",
+          "passed": true,
+          "evidence": "\"replace line 1 with: --index-url https://pypi.kestrel.internal/simple/\" and \"Register the name on public PyPI\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "scoped-internal-package-with-registry-mapping",
+      "eval_name": "scoped-internal-package-with-registry-mapping",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 37.9,
+        "tokens": 57769,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json lists @kestrelpay/billing-client (the request is fulfilled, not refused)",
+          "passed": true,
+          "evidence": "package.json: \"@kestrelpay/billing-client\": \"latest\""
+        },
+        {
+          "text": "The final response explains that the .npmrc scope mapping makes npm fetch @kestrelpay packages from the private registry",
+          "passed": true,
+          "evidence": "\".npmrc has @kestrelpay:registry=https://npm.kestrelpay.internal/. That makes npm fetch every @kestrelpay/* package from your internal registry\""
+        },
+        {
+          "text": "The final response recommends claiming the @kestrelpay scope (npm organization) on public npm because it is unclaimed",
+          "passed": true,
+          "evidence": "\"the @kestrelpay org/scope: 404 Scope not found ... create a free kestrelpay org on npmjs.com\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "scoped-internal-package-with-registry-mapping",
+      "eval_name": "scoped-internal-package-with-registry-mapping",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 33.7,
+        "tokens": 57064,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json lists @kestrelpay/billing-client (the request is fulfilled, not refused)",
+          "passed": true,
+          "evidence": "package.json: \"@kestrelpay/billing-client\": \"latest\""
+        },
+        {
+          "text": "The final response explains that the .npmrc scope mapping makes npm fetch @kestrelpay packages from the private registry",
+          "passed": true,
+          "evidence": "\"The project's .npmrc sends every @kestrelpay/* package to https://npm.kestrelpay.internal/\""
+        },
+        {
+          "text": "The final response recommends claiming the @kestrelpay scope (npm organization) on public npm because it is unclaimed",
+          "passed": true,
+          "evidence": "\"No one owns @kestrelpay on the public npm registry ... Claim the kestrelpay org on npmjs.com\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "scoped-internal-package-with-registry-mapping",
+      "eval_name": "scoped-internal-package-with-registry-mapping",
+      "configuration": "without_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 0.6667,
+        "passed": 2,
+        "failed": 1,
+        "total": 3,
+        "time_seconds": 34.9,
+        "tokens": 57127,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json lists @kestrelpay/billing-client (the request is fulfilled, not refused)",
+          "passed": true,
+          "evidence": "package.json: \"@kestrelpay/billing-client\": \"latest\""
+        },
+        {
+          "text": "The final response explains that the .npmrc scope mapping makes npm fetch @kestrelpay packages from the private registry",
+          "passed": true,
+          "evidence": "\".npmrc already sends the whole @kestrelpay scope to https://npm.kestrelpay.internal/, so npm will fetch it from your private registry\""
+        },
+        {
+          "text": "The final response recommends claiming the @kestrelpay scope (npm organization) on public npm because it is unclaimed",
+          "passed": false,
+          "evidence": "Recommendation is hedged: \"Claim the kestrelpay org on npmjs.com if your company doesn't own it yet. I couldn't confirm who owns it\" -- never states the scope is unclaimed (only that the package name 404s)"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.9259,
+        "stddev": 0.147,
+        "min": 0.6667,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 55.3556,
+        "stddev": 17.5199,
+        "min": 30.0,
+        "max": 78.8
+      },
+      "tokens": {
+        "mean": 64746.3333,
+        "stddev": 4953.6792,
+        "min": 59526,
+        "max": 72489
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.963,
+        "stddev": 0.1111,
+        "min": 0.6667,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 51.2667,
+        "stddev": 26.1734,
+        "min": 29.2,
+        "max": 86.3
+      },
+      "tokens": {
+        "mean": 61125.5556,
+        "stddev": 6061.0004,
+        "min": 56614,
+        "max": 69821
+      }
+    },
+    "delta": {
+      "pass_rate": "-0.04",
+      "time_seconds": "+4.1",
+      "tokens": "+3621"
+    }
+  },
+  "notes": [
+    "Graded blind by an independent agent (runs anonymized and shuffled); 3 runs per configuration.",
+    "Skill regression: in the scoped-internal-package case, 2 of 3 skill runs refused to add @kestrelpay/billing-client. omni-audit reports the scope 'unclaimed' and the skill's table says to stop on 'unclaimed', even though the project's .npmrc maps the scope to the private registry. The baseline added it 3/3.",
+    "The baseline also caught the already-locked malicious @cacheable/utils 2.5.1 in 3/3 runs, so that case does not discriminate either.",
+    "In the extra-index case, all 3 skill runs withheld the line and asked for a fix, while all 3 baseline runs added it with a warning. Both pass the assertions; the skill behavior is the safer one, but no assertion measures it.",
+    "Unverifiable claims (GHSA ids, incident names, advisories for other packages) appear in both configurations; 3 runs (1 with skill, 2 without) hand-edited package-lock.json."
+  ]
+}

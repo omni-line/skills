@@ -1,0 +1,48 @@
+{
+  "name": "omni-line",
+  "description": "Open agent skills for software supply-chain safety: check packages before adding them, harden registry configuration, audit dependencies, and connect projects to an Omni Line registry.",
+  "owner": {
+    "name": "Omni Line",
+    "url": "https://omniline.app"
+  },
+  "plugins": [
+    {
+      "name": "safe-package-add",
+      "source": "./skills/safe-package-add",
+      "description": "Check a package name before an agent adds it: hallucinated, typosquatted, and known-malicious packages, then the locked version after install.",
+      "category": "security"
+    },
+    {
+      "name": "registry-config-hardening",
+      "source": "./skills/registry-config-hardening",
+      "description": "Find and fix registry settings that enable dependency confusion or leak tokens: extra indexes, scope mapping, non-canonical repositories, plaintext credentials, plain HTTP.",
+      "category": "security"
+    },
+    {
+      "name": "omni-audit",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/omni-line/omni-audit.git",
+        "path": "skills/omni-audit"
+      },
+      "description": "Install the open-source omni-audit CLI, run a first dependency audit, and wire it into CI.",
+      "category": "security"
+    },
+    {
+      "name": "omniline-connect",
+      "source": "./skills/omniline-connect",
+      "description": "Point npm, pip, Composer, Docker, Go, Cargo, Maven, RubyGems, and Conan at an Omni Line registry, with tokens kept out of the repository.",
+      "category": "development"
+    },
+    {
+      "name": "omniline",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/omni-line/releases.git",
+        "path": "skills/omniline"
+      },
+      "description": "Install, upgrade, license, or troubleshoot a self-hosted Omni Line registry with Docker Compose.",
+      "category": "development"
+    }
+  ]
+}
