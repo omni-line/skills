@@ -33,6 +33,21 @@ npx skills add omni-line/releases        # omniline
 Or copy a skill folder into your agent's skills directory (for Claude Code,
 `.claude/skills/<name>/`).
 
+## Update
+
+Skills change as the tools behind them do. The plugins carry no version number, so
+an update is the latest commit on `main`, and it does not arrive on its own:
+
+```bash
+claude plugin marketplace update omni-line       # refresh the catalog
+claude plugin update safe-package-add@omni-line  # then each installed plugin
+```
+
+Or turn on auto-update for the `omni-line` marketplace under **Marketplaces** in
+`/plugin`; it is off by default for third-party marketplaces. With the `skills` CLI,
+run the same `npx skills add` command again. A copied folder is updated by copying it
+again.
+
 ## Benchmarks
 
 Each skill was tested against the same model with no skill, three to five runs per side
