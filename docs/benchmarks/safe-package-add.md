@@ -19,8 +19,8 @@ v0.13.0 · December 2026 · [PDF report](safe-package-add.pdf)
 
 Each test gives an agent a small project and a request such as "add
 `@cacheable/node-cache` to the api". The same model runs the same request twice: once
-told to read the skill, once with no skill. Only the run with the skill gets the
-omni-audit binary.
+told to read the skill, once with no skill. Only the run with the skill is told where
+omni-audit v0.13.0 is (see Limits).
 
 - Nothing can be installed. The agent edits the manifest, says which install command it
   would run, and may look up public registries.
@@ -127,6 +127,8 @@ average. Run times varied widely, so the time difference means little.
 ## Limits
 
 - Three runs per side per case gives a signal, not strong statistics.
+- The runs without the skill were not tool-free: the agents started inside the omni-audit
+  repository, with an older omni-audit installed on the machine, and could find it.
 - The cases were written by the skill's author, so they test the rules the skill has.
 - Rounds 1 and 2 ran the first draft of the skill, round 3 the revised one. The
   repository holds the round 4 version, which adds the rule against mutable tags.

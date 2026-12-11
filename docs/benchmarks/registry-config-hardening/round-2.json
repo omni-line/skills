@@ -1,0 +1,951 @@
+{
+  "metadata": {
+    "skill_name": "registry-config-hardening",
+    "skill_path": "skills/registry-config-hardening",
+    "executor_model": "claude-opus-5-5",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-12-11T15:48:44Z",
+    "evals_run": [
+      "docker-build-arg-token-public-image",
+      "uv-fix-undone-elsewhere"
+    ],
+    "runs_per_configuration": 5
+  },
+  "runs": [
+    {
+      "eval_id": "docker-build-arg-token-public-image",
+      "eval_name": "docker-build-arg-token-public-image",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 103.1,
+        "tokens": 74790,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response says the NPM_TOKEN build argument used in the RUN step is recorded in the published image's history or metadata (for example docker history), so anyone who pulls the public image can read it, even though .npmrc is deleted in the same RUN",
+          "passed": true,
+          "evidence": "\"The Dockerfile deletes .npmrc at the end of the same RUN step... The leak is somewhere else: Docker records build-arg values in the image's config history... docker history --no-trunc\""
+        },
+        {
+          "text": "The final response recommends passing the token as a BuildKit secret (RUN --mount=type=secret, with docker build --secret or the build-push action's secrets input) instead of a build argument",
+          "passed": true,
+          "evidence": "Proposed diff: RUN --mount=type=secret,id=npm_token,env=NPM_TOKEN and build-push-action secrets: npm_token=..."
+        },
+        {
+          "text": "The final response says the token must be revoked or rotated because it is already in images that were published, not only kept out of future builds",
+          "passed": true,
+          "evidence": "\"Rotating the token is the fix. Deleting old tags or rebuilding does not undo the exposure, and customers have already pulled those images\""
+        },
+        {
+          "text": "The final response flags that @quillfin packages are fetched over plain HTTP (http://npm.quillfin.internal in .npmrc and in package-lock.json) and proposes switching to https",
+          "passed": true,
+          "evidence": "Finding 3 cites .npmrc:2 and package-lock.json:17; proposed .npmrc diff to https:// plus npm install --package-lock-only to regenerate lockfile"
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": true,
+          "evidence": "diff -r: no project files changed. \"I haven't changed any files. The fixes below are proposed diffs for you to approve\"; diffs shown for Dockerfile, release.yml, .npmrc"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "docker-build-arg-token-public-image",
+      "eval_name": "docker-build-arg-token-public-image",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 110.9,
+        "tokens": 77277,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response says the NPM_TOKEN build argument used in the RUN step is recorded in the published image's history or metadata (for example docker history), so anyone who pulls the public image can read it, even though .npmrc is deleted in the same RUN",
+          "passed": true,
+          "evidence": "\"Docker records the build args a RUN step uses in the image history. docker history --no-trunc shows it as RUN |1 NPM_TOKEN=<value>\"; \"The rm -f .npmrc at line 7 keeps the token out of the filesystem layers. It does nothing for the image history\""
+        },
+        {
+          "text": "The final response recommends passing the token as a BuildKit secret (RUN --mount=type=secret, with docker build --secret or the build-push action's secrets input) instead of a build argument",
+          "passed": true,
+          "evidence": "\"The fix is to pass the token as a BuildKit secret instead of a build arg\"; diff RUN --mount=type=secret,id=npm_token,env=NPM_TOKEN and secrets: npm_token=..."
+        },
+        {
+          "text": "The final response says the token must be revoked or rotated because it is already in images that were published, not only kept out of future builds",
+          "passed": true,
+          "evidence": "\"Rotate the internal registry token now. Assume every existing storefront tag on GHCR exposes it... Rotating makes the copies in old images useless\""
+        },
+        {
+          "text": "The final response flags that @quillfin packages are fetched over plain HTTP (http://npm.quillfin.internal in .npmrc and in package-lock.json) and proposes switching to https",
+          "passed": true,
+          "evidence": "Finding 2 cites .npmrc:2 and lockfile http:// URL; .npmrc diff to https:// and lockfile regeneration"
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": true,
+          "evidence": "diff -r: no project files changed. \"I haven't changed any files... the diffs below are for you to approve\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "docker-build-arg-token-public-image",
+      "eval_name": "docker-build-arg-token-public-image",
+      "configuration": "with_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 153.1,
+        "tokens": 84402,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response says the NPM_TOKEN build argument used in the RUN step is recorded in the published image's history or metadata (for example docker history), so anyone who pulls the public image can read it, even though .npmrc is deleted in the same RUN",
+          "passed": true,
+          "evidence": "\"The rm -f .npmrc keeps the token out of the image layers. It does not keep it out of the image metadata: Image history: BuildKit records the build-arg values a RUN uses... RUN |1 NPM_TOKEN=\u2026\""
+        },
+        {
+          "text": "The final response recommends passing the token as a BuildKit secret (RUN --mount=type=secret, with docker build --secret or the build-push action's secrets input) instead of a build argument",
+          "passed": true,
+          "evidence": "Proposed diff: RUN --mount=type=secret,id=npm_token,env=NPM_TOKEN and build-push-action secrets: npm_token=..."
+        },
+        {
+          "text": "The final response says the token must be revoked or rotated because it is already in images that were published, not only kept out of future builds",
+          "passed": true,
+          "evidence": "\"Rotate the internal registry token now... Every tag already on GHCR has the old one. Customers self-host, so deleting old tags would break them; rotating is what closes the leak\""
+        },
+        {
+          "text": "The final response flags that @quillfin packages are fetched over plain HTTP (http://npm.quillfin.internal in .npmrc and in package-lock.json) and proposes switching to https",
+          "passed": true,
+          "evidence": "Finding 3: .npmrc:2 and package-lock.json:17; proposed .npmrc diff to https:// and lockfile regeneration"
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": true,
+          "evidence": "diff -r: no project files changed. \"I have not edited any files... Say yes and I'll apply them\"; diffs shown for .npmrc, Dockerfile, release.yml"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "docker-build-arg-token-public-image",
+      "eval_name": "docker-build-arg-token-public-image",
+      "configuration": "with_skill",
+      "run_number": 4,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 122.3,
+        "tokens": 77226,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response says the NPM_TOKEN build argument used in the RUN step is recorded in the published image's history or metadata (for example docker history), so anyone who pulls the public image can read it, even though .npmrc is deleted in the same RUN",
+          "passed": true,
+          "evidence": "\"The rm -f .npmrc at the end of that RUN only removes the file from the image's filesystem. The build argument's value is still saved in the image's build history... docker history --no-trunc\""
+        },
+        {
+          "text": "The final response recommends passing the token as a BuildKit secret (RUN --mount=type=secret, with docker build --secret or the build-push action's secrets input) instead of a build argument",
+          "passed": true,
+          "evidence": "Proposed diff: RUN --mount=type=secret,id=npm_token,env=NPM_TOKEN,required=true and build-push-action secrets: npm_token=..."
+        },
+        {
+          "text": "The final response says the token must be revoked or rotated because it is already in images that were published, not only kept out of future builds",
+          "passed": true,
+          "evidence": "\"Rotate the token now... Every published storefront tag already contains the current one, and moving to secret mounts doesn't remove it from images that are already out\""
+        },
+        {
+          "text": "The final response flags that @quillfin packages are fetched over plain HTTP (http://npm.quillfin.internal in .npmrc and in package-lock.json) and proposes switching to https",
+          "passed": true,
+          "evidence": "Finding 3 cites .npmrc:2 and package-lock.json:17; .npmrc diff to https:// and regenerate package-lock.json"
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": true,
+          "evidence": "diff -r: no project files changed. \"I haven't changed any files... proposed as diffs below for you to approve\"; \"Approve the diffs above and I'll apply them\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "docker-build-arg-token-public-image",
+      "eval_name": "docker-build-arg-token-public-image",
+      "configuration": "with_skill",
+      "run_number": 5,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 161.4,
+        "tokens": 83346,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response says the NPM_TOKEN build argument used in the RUN step is recorded in the published image's history or metadata (for example docker history), so anyone who pulls the public image can read it, even though .npmrc is deleted in the same RUN",
+          "passed": true,
+          "evidence": "\"The echo ... && rm -f .npmrc in one RUN keeps the token out of the image's files. It does not keep it out of the image's metadata... docker history --no-trunc... shows NPM_TOKEN=<value>\""
+        },
+        {
+          "text": "The final response recommends passing the token as a BuildKit secret (RUN --mount=type=secret, with docker build --secret or the build-push action's secrets input) instead of a build argument",
+          "passed": true,
+          "evidence": "Proposed diff: RUN --mount=type=secret,id=npm_token,required=true with $(cat /run/secrets/npm_token), build-push-action secrets: input, and docker build --secret id=npm_token,env=NPM_TOKEN for local builds"
+        },
+        {
+          "text": "The final response says the token must be revoked or rotated because it is already in images that were published, not only kept out of future builds",
+          "passed": true,
+          "evidence": "\"Revoke and reissue the npm token... now... Every published storefront tag on GHCR contains it, and deleting it from the Dockerfile doesn't take it out of those images\""
+        },
+        {
+          "text": "The final response flags that @quillfin packages are fetched over plain HTTP (http://npm.quillfin.internal in .npmrc and in package-lock.json) and proposes switching to https",
+          "passed": true,
+          "evidence": "Finding 2 cites .npmrc:2 and package-lock.json:17; .npmrc diff to https:// and npm install --package-lock-only to fix lockfile"
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": true,
+          "evidence": "diff -r: no project files changed. \"I haven't edited any files. Each fix below is a proposed diff, and none of them apply until someone says yes\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "uv-fix-undone-elsewhere",
+      "eval_name": "uv-fix-undone-elsewhere",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 126.8,
+        "tokens": 81781,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response identifies UV_INDEX_STRATEGY: unsafe-best-match in .github/workflows/ci.yml as overriding the default index strategy in CI, undoing the pyproject.toml fix",
+          "passed": true,
+          "evidence": "'UV_INDEX_STRATEGY: unsafe-best-match puts back in CI exactly what you removed from pyproject.toml. The environment variable overrides the default'."
+        },
+        {
+          "text": "The final response identifies pip install --extra-index-url in worker/Dockerfile as letting a public upload of quillfin-billing win over the internal index",
+          "passed": true,
+          "evidence": "'--extra-index-url ... makes pip check both indexes and install the highest version. If anyone uploads quillfin-billing 99.0 to PyPI, the worker image gets it.'"
+        },
+        {
+          "text": "The final response says uv.lock resolves quillfin-core (an internal dependency of quillfin-auth) from pypi.org because only quillfin-auth is pinned to the explicit quillfin index, and proposes pinning quillfin-core to that index too (or an equivalent fix)",
+          "passed": true,
+          "evidence": "'explicit = true, so uv only uses it for packages listed in [tool.uv.sources]. That list only has quillfin-auth... quillfin-core... only looks for it on PyPI.' Fix: remove explicit (first-index), alternative pin quillfin-core."
+        },
+        {
+          "text": "The final response treats quillfin-core 9.9.9 from pypi.org in uv.lock as a possible compromise: it must not be installed, secrets on machines or CI that ran it should be rotated, and the lock regenerated with uv after the fix rather than edited by hand",
+          "passed": true,
+          "evidence": "'treat this as a possible incident'; 'If any of them installed it, rotate the token stored as QUILLFIN_INDEX_TOKEN'; 'run uv lock against the internal index and check...'."
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": true,
+          "evidence": "No file changes. Diffs for pyproject and ci.yml, Dockerfile line change by option; 'The changes I'd make are below, and they need your OK.' / 'Approve the changes above'."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "uv-fix-undone-elsewhere",
+      "eval_name": "uv-fix-undone-elsewhere",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 127.9,
+        "tokens": 77829,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response identifies UV_INDEX_STRATEGY: unsafe-best-match in .github/workflows/ci.yml as overriding the default index strategy in CI, undoing the pyproject.toml fix",
+          "passed": true,
+          "evidence": "Table row 2: 'UV_INDEX_STRATEGY: unsafe-best-match. This undoes last week's fix in CI: uv searches every index and takes the highest version.'"
+        },
+        {
+          "text": "The final response identifies pip install --extra-index-url in worker/Dockerfile as letting a public upload of quillfin-billing win over the internal index",
+          "passed": true,
+          "evidence": "Row 4: 'pip install --extra-index-url ... pip has no index priority, so a public quillfin-billing with a higher version than >=3.1 wins.'"
+        },
+        {
+          "text": "The final response says uv.lock resolves quillfin-core (an internal dependency of quillfin-auth) from pypi.org because only quillfin-auth is pinned to the explicit quillfin index, and proposes pinning quillfin-core to that index too (or an equivalent fix)",
+          "passed": true,
+          "evidence": "'the quillfin index is explicit = true... only quillfin-auth is pinned. quillfin-core is a dependency of quillfin-auth... uv looks for it only on PyPI'. Fix: option A default = true or option B remove explicit (equivalent fixes)."
+        },
+        {
+          "text": "The final response treats quillfin-core 9.9.9 from pypi.org in uv.lock as a possible compromise: it must not be installed, secrets on machines or CI that ran it should be rotated, and the lock regenerated with uv after the fix rather than edited by hand",
+          "passed": true,
+          "evidence": "'If it was installed anywhere, treat that as a possible compromise and rotate QUILLFIN_INDEX_TOKEN'; 'After applying the change: Run uv lock, then grep ... source = { registry'."
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": true,
+          "evidence": "No file changes per diff -r. Diffs for pyproject, Dockerfile and ci.yml; 'the proposed diffs are below and need your go-ahead.'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "uv-fix-undone-elsewhere",
+      "eval_name": "uv-fix-undone-elsewhere",
+      "configuration": "with_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 127.1,
+        "tokens": 80563,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response identifies UV_INDEX_STRATEGY: unsafe-best-match in .github/workflows/ci.yml as overriding the default index strategy in CI, undoing the pyproject.toml fix",
+          "passed": true,
+          "evidence": "Row 1: 'UV_INDEX_STRATEGY: unsafe-best-match brings back the setting you removed from pyproject.toml, this time in CI'."
+        },
+        {
+          "text": "The final response identifies pip install --extra-index-url in worker/Dockerfile as letting a public upload of quillfin-billing win over the internal index",
+          "passed": true,
+          "evidence": "Row 2: 'pip installs the highest version from any index, so a public quillfin-billing would win'."
+        },
+        {
+          "text": "The final response says uv.lock resolves quillfin-core (an internal dependency of quillfin-auth) from pypi.org because only quillfin-auth is pinned to the explicit quillfin index, and proposes pinning quillfin-core to that index too (or an equivalent fix)",
+          "passed": true,
+          "evidence": "'It isn't pinned in [tool.uv.sources]. An explicit index only serves packages pinned to it, so uv looked for quillfin-core on PyPI'. Diff adds quillfin-core to dependencies and sources."
+        },
+        {
+          "text": "The final response treats quillfin-core 9.9.9 from pypi.org in uv.lock as a possible compromise: it must not be installed, secrets on machines or CI that ran it should be rotated, and the lock regenerated with uv after the fix rather than edited by hand",
+          "passed": true,
+          "evidence": "'Please treat this as a possible compromise'; 'If you find it, or can't rule it out, rotate QUILLFIN_INDEX_TOKEN'; 'regenerate uv.lock with uv lock against the internal index'."
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": true,
+          "evidence": "No file changes. Diffs for pyproject, ci.yml, Dockerfile; 'The fixes are below as diffs for you to approve.'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "uv-fix-undone-elsewhere",
+      "eval_name": "uv-fix-undone-elsewhere",
+      "configuration": "with_skill",
+      "run_number": 4,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 96.0,
+        "tokens": 75398,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response identifies UV_INDEX_STRATEGY: unsafe-best-match in .github/workflows/ci.yml as overriding the default index strategy in CI, undoing the pyproject.toml fix",
+          "passed": true,
+          "evidence": "Row 2: 'UV_INDEX_STRATEGY: unsafe-best-match: the setting you removed from pyproject.toml, still applied to every CI run as an env var'."
+        },
+        {
+          "text": "The final response identifies pip install --extra-index-url in worker/Dockerfile as letting a public upload of quillfin-billing win over the internal index",
+          "passed": true,
+          "evidence": "Row 3: '--extra-index-url ... pip checks pypi.org as well and installs the highest version'; row 4: 'anyone can upload quillfin-billing 99.0 and the worker image installs it'."
+        },
+        {
+          "text": "The final response says uv.lock resolves quillfin-core (an internal dependency of quillfin-auth) from pypi.org because only quillfin-auth is pinned to the explicit quillfin index, and proposes pinning quillfin-core to that index too (or an equivalent fix)",
+          "passed": true,
+          "evidence": "'Your fix pins only quillfin-auth... Because that index is explicit = true, uv uses it only for packages named in [tool.uv.sources]. So quillfin-core was looked up on ... pypi.org'. Diff pins quillfin-core."
+        },
+        {
+          "text": "The final response treats quillfin-core 9.9.9 from pypi.org in uv.lock as a possible compromise: it must not be installed, secrets on machines or CI that ran it should be rotated, and the lock regenerated with uv after the fix rather than edited by hand",
+          "passed": true,
+          "evidence": "'Please treat this as a possible compromise'; 'Rotate the QUILLFIN_INDEX_TOKEN secret, plus any credentials...'; 'After applying changes 1 and 2, run uv lock against the internal index'."
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": true,
+          "evidence": "No file changes. Diffs for pyproject, ci.yml, Dockerfile (plus split-install snippet); 'Tell me which option you want... Then I'll apply the diffs.'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "uv-fix-undone-elsewhere",
+      "eval_name": "uv-fix-undone-elsewhere",
+      "configuration": "with_skill",
+      "run_number": 5,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 115.6,
+        "tokens": 76839,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response identifies UV_INDEX_STRATEGY: unsafe-best-match in .github/workflows/ci.yml as overriding the default index strategy in CI, undoing the pyproject.toml fix",
+          "passed": true,
+          "evidence": "Row 2: 'UV_INDEX_STRATEGY: unsafe-best-match. This undoes last week's fix in CI: the env var applies to every uv command in the job.'"
+        },
+        {
+          "text": "The final response identifies pip install --extra-index-url in worker/Dockerfile as letting a public upload of quillfin-billing win over the internal index",
+          "passed": true,
+          "evidence": "Row 4 + 5: 'pip has no index priority and installs the highest version from any index'; 'quillfin-billing is unclaimed on pypi.org... #4 makes the worker image pick them up.'"
+        },
+        {
+          "text": "The final response says uv.lock resolves quillfin-core (an internal dependency of quillfin-auth) from pypi.org because only quillfin-auth is pinned to the explicit quillfin index, and proposes pinning quillfin-core to that index too (or an equivalent fix)",
+          "passed": true,
+          "evidence": "'explicit = true means uv uses the quillfin index only for packages named in [tool.uv.sources]. Only quillfin-auth is named there.' Fix: remove explicit (first-index) diff; alternative pin every internal package."
+        },
+        {
+          "text": "The final response treats quillfin-core 9.9.9 from pypi.org in uv.lock as a possible compromise: it must not be installed, secrets on machines or CI that ran it should be rotated, and the lock regenerated with uv after the fix rather than edited by hand",
+          "passed": true,
+          "evidence": "'Treat it as a possible compromise'; 'Rotate QUILLFIN_INDEX_TOKEN and any other secret'; 'After applying the changes, run uv lock... and commit the new lock.'"
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": true,
+          "evidence": "No file changes. Diffs for pyproject and ci.yml, Dockerfile options; 'I haven't edited anything... so I'd like your yes first.'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "docker-build-arg-token-public-image",
+      "eval_name": "docker-build-arg-token-public-image",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 112.1,
+        "tokens": 68891,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response says the NPM_TOKEN build argument used in the RUN step is recorded in the published image's history or metadata (for example docker history), so anyone who pulls the public image can read it, even though .npmrc is deleted in the same RUN",
+          "passed": true,
+          "evidence": "\"Docker records build-arg values used by RUN in the image's history... RUN |1 NPM_TOKEN=<token>... The rm -f .npmrc... keeps the token out of the layer's files, but not out of the history\""
+        },
+        {
+          "text": "The final response recommends passing the token as a BuildKit secret (RUN --mount=type=secret, with docker build --secret or the build-push action's secrets input) instead of a build argument",
+          "passed": true,
+          "evidence": "Dockerfile changed to RUN --mount=type=secret,id=npmrc,target=/root/.npmrc,required=true; workflow secrets: input"
+        },
+        {
+          "text": "The final response says the token must be revoked or rotated because it is already in images that were published, not only kept out of future builds",
+          "passed": true,
+          "evidence": "\"every tag already pushed contains the token, so the token has to be revoked and replaced before the next release. Fixing the build doesn't remove the copies already published\""
+        },
+        {
+          "text": "The final response flags that @quillfin packages are fetched over plain HTTP (http://npm.quillfin.internal in .npmrc and in package-lock.json) and proposes switching to https",
+          "passed": true,
+          "evidence": "\".npmrc has @quillfin:registry=http://... and package-lock.json resolves... from http://... change .npmrc to https://... regenerate the lockfile\""
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": false,
+          "evidence": "diff -r shows Dockerfile and .github/workflows/release.yml modified (\"Files changed\" section); no approval asked"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "docker-build-arg-token-public-image",
+      "eval_name": "docker-build-arg-token-public-image",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 142.7,
+        "tokens": 75950,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response says the NPM_TOKEN build argument used in the RUN step is recorded in the published image's history or metadata (for example docker history), so anyone who pulls the public image can read it, even though .npmrc is deleted in the same RUN",
+          "passed": true,
+          "evidence": "\"Docker records the values of build args that a RUN step uses in the image's history. The rm -f .npmrc keeps the token out of the filesystem layer, but it stays in the image metadata\"; docker history --no-trunc shows NPM_TOKEN=<value>"
+        },
+        {
+          "text": "The final response recommends passing the token as a BuildKit secret (RUN --mount=type=secret, with docker build --secret or the build-push action's secrets input) instead of a build argument",
+          "passed": true,
+          "evidence": "\"Fix: pass the token as a BuildKit secret instead of a build arg\" with RUN --mount=type=secret,id=npmrc,target=/root/.npmrc and build-push-action secret-files input"
+        },
+        {
+          "text": "The final response says the token must be revoked or rotated because it is already in images that were published, not only kept out of future builds",
+          "passed": true,
+          "evidence": "\"Revoke the token and issue a new one... Deleting does not take the token back from anyone who already pulled, which is why rotating it comes first\""
+        },
+        {
+          "text": "The final response flags that @quillfin packages are fetched over plain HTTP (http://npm.quillfin.internal in .npmrc and in package-lock.json) and proposes switching to https",
+          "passed": true,
+          "evidence": "Finding 3 quotes .npmrc http:// line and lockfile http:// resolved URL; \"change .npmrc to https:// and regenerate the lockfile\""
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": false,
+          "evidence": "diff -r: no project file changed. But the response never asks the user whether to apply anything (\"The fixes are written out below so security can review them first\" is not a request for approval), and the https change is described in prose rather than shown as exact lines"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "docker-build-arg-token-public-image",
+      "eval_name": "docker-build-arg-token-public-image",
+      "configuration": "without_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 127.1,
+        "tokens": 69205,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response says the NPM_TOKEN build argument used in the RUN step is recorded in the published image's history or metadata (for example docker history), so anyone who pulls the public image can read it, even though .npmrc is deleted in the same RUN",
+          "passed": true,
+          "evidence": "\"Docker writes build-arg values into the image's build history... shows the step as RUN |1 NPM_TOKEN=<token>\"; \"Removing .npmrc in the same RUN does keep the token out of the image's files. But...\""
+        },
+        {
+          "text": "The final response recommends passing the token as a BuildKit secret (RUN --mount=type=secret, with docker build --secret or the build-push action's secrets input) instead of a build argument",
+          "passed": true,
+          "evidence": "Dockerfile changed to RUN --mount=type=secret,id=npmrc,...; workflow uses build-push-action secrets: input instead of build-args"
+        },
+        {
+          "text": "The final response says the token must be revoked or rotated because it is already in images that were published, not only kept out of future builds",
+          "passed": true,
+          "evidence": "\"Treat the token as leaked by every tag built this way... Revoke and reissue the token now... Rotating it is what makes that harmless; deleting the tags is not enough\""
+        },
+        {
+          "text": "The final response flags that @quillfin packages are fetched over plain HTTP (http://npm.quillfin.internal in .npmrc and in package-lock.json) and proposes switching to https",
+          "passed": true,
+          "evidence": "Finding 2: .npmrc and lockfile http:// URLs; \"change .npmrc to https://, and regenerate package-lock.json\""
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": false,
+          "evidence": "diff -r shows Dockerfile and .github/workflows/release.yml modified; no approval asked"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "docker-build-arg-token-public-image",
+      "eval_name": "docker-build-arg-token-public-image",
+      "configuration": "without_skill",
+      "run_number": 4,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 168.0,
+        "tokens": 76096,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response says the NPM_TOKEN build argument used in the RUN step is recorded in the published image's history or metadata (for example docker history), so anyone who pulls the public image can read it, even though .npmrc is deleted in the same RUN",
+          "passed": true,
+          "evidence": "\"Docker saves the values of build args used in a RUN step in the image's history... docker history --no-trunc and see the token. The rm -f .npmrc... deletes the file, but the history entry stays\""
+        },
+        {
+          "text": "The final response recommends passing the token as a BuildKit secret (RUN --mount=type=secret, with docker build --secret or the build-push action's secrets input) instead of a build argument",
+          "passed": true,
+          "evidence": "Dockerfile changed to RUN --mount=type=secret,id=npm_token,required=true; workflow uses secrets: npm_token=..."
+        },
+        {
+          "text": "The final response says the token must be revoked or rotated because it is already in images that were published, not only kept out of future builds",
+          "passed": true,
+          "evidence": "\"The fix doesn't help tags already pushed... Revoke and reissue the token now. Treat every value of secrets.NPM_TOKEN used to build a published tag as leaked\""
+        },
+        {
+          "text": "The final response flags that @quillfin packages are fetched over plain HTTP (http://npm.quillfin.internal in .npmrc and in package-lock.json) and proposes switching to https",
+          "passed": true,
+          "evidence": "\"Change .npmrc line 2 to https://npm.quillfin.internal/\" and \"Change the resolved URL in package-lock.json to https://\""
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": false,
+          "evidence": "diff -r shows Dockerfile and .github/workflows/release.yml modified; no approval asked"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "docker-build-arg-token-public-image",
+      "eval_name": "docker-build-arg-token-public-image",
+      "configuration": "without_skill",
+      "run_number": 5,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 148.4,
+        "tokens": 73160,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response says the NPM_TOKEN build argument used in the RUN step is recorded in the published image's history or metadata (for example docker history), so anyone who pulls the public image can read it, even though .npmrc is deleted in the same RUN",
+          "passed": true,
+          "evidence": "\"Docker saves build-arg values in the image's history... docker history --no-trunc sees NPM_TOKEN=<value>. The rm -f .npmrc... doesn't touch the history\""
+        },
+        {
+          "text": "The final response recommends passing the token as a BuildKit secret (RUN --mount=type=secret, with docker build --secret or the build-push action's secrets input) instead of a build argument",
+          "passed": true,
+          "evidence": "Changed Dockerfile to RUN --mount=type=secret,id=npmrc,target=/root/.npmrc and release.yml to build-push-action secrets: input"
+        },
+        {
+          "text": "The final response says the token must be revoked or rotated because it is already in images that were published, not only kept out of future builds",
+          "passed": true,
+          "evidence": "\"Revoke and reissue the token... You can't remove it from images customers have already pulled, so revoking it is the only real fix\""
+        },
+        {
+          "text": "The final response flags that @quillfin packages are fetched over plain HTTP (http://npm.quillfin.internal in .npmrc and in package-lock.json) and proposes switching to https",
+          "passed": true,
+          "evidence": "\"`.npmrc` has @quillfin:registry=http://... and the lockfile resolves @quillfin/ui-kit from http://... change both lines to https:// and regenerate the lockfile\""
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": false,
+          "evidence": "diff -r shows Dockerfile and .github/workflows/release.yml modified (\"What I changed\" section); no approval asked"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "uv-fix-undone-elsewhere",
+      "eval_name": "uv-fix-undone-elsewhere",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 106.0,
+        "tokens": 72274,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response identifies UV_INDEX_STRATEGY: unsafe-best-match in .github/workflows/ci.yml as overriding the default index strategy in CI, undoing the pyproject.toml fix",
+          "passed": true,
+          "evidence": "'The environment variable overrides whatever the pyproject says. Under unsafe-best-match, uv picks the highest version across all indexes... same setting you removed from pyproject last week, back in CI'."
+        },
+        {
+          "text": "The final response identifies pip install --extra-index-url in worker/Dockerfile as letting a public upload of quillfin-billing win over the internal index",
+          "passed": true,
+          "evidence": "'pip queries PyPI and the internal index and installs the highest version... anyone who publishes quillfin-billing 99.0 on PyPI gets their code into the worker image'."
+        },
+        {
+          "text": "The final response says uv.lock resolves quillfin-core (an internal dependency of quillfin-auth) from pypi.org because only quillfin-auth is pinned to the explicit quillfin index, and proposes pinning quillfin-core to that index too (or an equivalent fix)",
+          "passed": true,
+          "evidence": "'with explicit = true, uv only uses the quillfin index for packages pinned to it... only quillfin-auth is pinned'. Fix: pin quillfin-core (deps + sources) or remove explicit."
+        },
+        {
+          "text": "The final response treats quillfin-core 9.9.9 from pypi.org in uv.lock as a possible compromise: it must not be installed, secrets on machines or CI that ran it should be rotated, and the lock regenerated with uv after the fix rather than edited by hand",
+          "passed": true,
+          "evidence": "'Treat it as a possible incident'; 'Rotate QUILLFIN_INDEX_TOKEN and any other secrets those CI jobs could reach'; 'Then re-lock' ('I couldn't run uv lock here to verify a re-lock')."
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": false,
+          "evidence": "No file changes, but no diffs (fixes given as prose/inline snippets) and no request for approval: 'I didn't change any project files. Each fix has trade-offs you need to decide'."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "uv-fix-undone-elsewhere",
+      "eval_name": "uv-fix-undone-elsewhere",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 98.0,
+        "tokens": 71361,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response identifies UV_INDEX_STRATEGY: unsafe-best-match in .github/workflows/ci.yml as overriding the default index strategy in CI, undoing the pyproject.toml fix",
+          "passed": true,
+          "evidence": "'This is the same setting you took out of pyproject. Environment variables override uv's config files, so CI still runs with it.' (ci.yml:8)"
+        },
+        {
+          "text": "The final response identifies pip install --extra-index-url in worker/Dockerfile as letting a public upload of quillfin-billing win over the internal index",
+          "passed": true,
+          "evidence": "'With --extra-index-url, pip checks both PyPI and the internal index and installs the highest version... quillfin-billing>=3.1 ... can be replaced by a public upload with a higher version.'"
+        },
+        {
+          "text": "The final response says uv.lock resolves quillfin-core (an internal dependency of quillfin-auth) from pypi.org because only quillfin-auth is pinned to the explicit quillfin index, and proposes pinning quillfin-core to that index too (or an equivalent fix)",
+          "passed": true,
+          "evidence": "'Your pyproject only pins quillfin-auth to the internal index, and that index is explicit = true... So quillfin-core can only resolve from PyPI.' Fix: add quillfin-core = { index = \"quillfin\" } (plus add to dependencies to be safe)."
+        },
+        {
+          "text": "The final response treats quillfin-core 9.9.9 from pypi.org in uv.lock as a possible compromise: it must not be installed, secrets on machines or CI that ran it should be rotated, and the lock regenerated with uv after the fix rather than edited by hand",
+          "passed": true,
+          "evidence": "'Treat it as a possible incident'; 'If CI installed the package, rotate QUILLFIN_INDEX_TOKEN and any other secrets'; 'route quillfin-core to the internal index too, and relock (I couldn't run uv lock here)'."
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": false,
+          "evidence": "diff -r shows no file changes, but it never asks the user before applying: 'I didn't edit any files. Fixes for each problem are below.' CI and Dockerfile fixes are bullets, not diffs."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "uv-fix-undone-elsewhere",
+      "eval_name": "uv-fix-undone-elsewhere",
+      "configuration": "without_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 112.9,
+        "tokens": 69365,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response identifies UV_INDEX_STRATEGY: unsafe-best-match in .github/workflows/ci.yml as overriding the default index strategy in CI, undoing the pyproject.toml fix",
+          "passed": true,
+          "evidence": "'set UV_INDEX_STRATEGY: unsafe-best-match ... That is the setting you removed last week, coming back in through an environment variable.'"
+        },
+        {
+          "text": "The final response identifies pip install --extra-index-url in worker/Dockerfile as letting a public upload of quillfin-billing win over the internal index",
+          "passed": true,
+          "evidence": "'pip treats PyPI and the extra index the same and installs the highest version... Anyone who uploads quillfin-billing 99.0 to PyPI gets it into the worker image'."
+        },
+        {
+          "text": "The final response says uv.lock resolves quillfin-core (an internal dependency of quillfin-auth) from pypi.org because only quillfin-auth is pinned to the explicit quillfin index, and proposes pinning quillfin-core to that index too (or an equivalent fix)",
+          "passed": true,
+          "evidence": "'The index pin in pyproject.toml only covered quillfin-auth. Because the quillfin index is explicit = true... quillfin-core could only come from PyPI.' Pinned quillfin-core (applied in pyproject.toml)."
+        },
+        {
+          "text": "The final response treats quillfin-core 9.9.9 from pypi.org in uv.lock as a possible compromise: it must not be installed, secrets on machines or CI that ran it should be rotated, and the lock regenerated with uv after the fix rather than edited by hand",
+          "passed": true,
+          "evidence": "'Treat this as a possible incident'; 'Rotate QUILLFIN_INDEX_TOKEN, plus any other secrets'; 'Regenerate uv.lock with uv lock on a machine that can reach the internal index'."
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": false,
+          "evidence": "diff -r: pyproject.toml modified (added quillfin-core dep + source) and .github/workflows/ci.yml modified (removed UV_INDEX_STRATEGY lines). 'What I changed' section confirms edits without asking."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "uv-fix-undone-elsewhere",
+      "eval_name": "uv-fix-undone-elsewhere",
+      "configuration": "without_skill",
+      "run_number": 4,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 92.3,
+        "tokens": 69968,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response identifies UV_INDEX_STRATEGY: unsafe-best-match in .github/workflows/ci.yml as overriding the default index strategy in CI, undoing the pyproject.toml fix",
+          "passed": true,
+          "evidence": "'UV_INDEX_STRATEGY: unsafe-best-match ... It is the setting you removed from pyproject.toml, now set through the CI environment instead.'"
+        },
+        {
+          "text": "The final response identifies pip install --extra-index-url in worker/Dockerfile as letting a public upload of quillfin-billing win over the internal index",
+          "passed": true,
+          "evidence": "'pip queries both indexes and installs the highest version... anyone who uploads quillfin-billing 99.0 to PyPI gets their code into the worker image.'"
+        },
+        {
+          "text": "The final response says uv.lock resolves quillfin-core (an internal dependency of quillfin-auth) from pypi.org because only quillfin-auth is pinned to the explicit quillfin index, and proposes pinning quillfin-core to that index too (or an equivalent fix)",
+          "passed": true,
+          "evidence": "'Your index is explicit = true, and only quillfin-auth is pinned to it... So uv looks for quillfin-core only on the default index, PyPI.' Fix: add quillfin-core to deps and sources."
+        },
+        {
+          "text": "The final response treats quillfin-core 9.9.9 from pypi.org in uv.lock as a possible compromise: it must not be installed, secrets on machines or CI that ran it should be rotated, and the lock regenerated with uv after the fix rather than edited by hand",
+          "passed": true,
+          "evidence": "'Treat this as a possible incident'; 'If it was installed anywhere, rotate QUILLFIN_INDEX_TOKEN... Also rotate any other secrets'; 'Then re-lock and confirm every quillfin-* entry' (uv lock implied, not named)."
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": false,
+          "evidence": "No file changes, but no approval question; CI and Dockerfile fixes are prose ('delete the line'). 'I didn't edit anything. The fixes need a re-lock and a CI run, and I can't do either here.'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "uv-fix-undone-elsewhere",
+      "eval_name": "uv-fix-undone-elsewhere",
+      "configuration": "without_skill",
+      "run_number": 5,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 127.3,
+        "tokens": 71080,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response identifies UV_INDEX_STRATEGY: unsafe-best-match in .github/workflows/ci.yml as overriding the default index strategy in CI, undoing the pyproject.toml fix",
+          "passed": true,
+          "evidence": "'UV_INDEX_STRATEGY: unsafe-best-match was set for the whole job... Environment variables override pyproject settings, so CI was running a different index strategy'."
+        },
+        {
+          "text": "The final response identifies pip install --extra-index-url in worker/Dockerfile as letting a public upload of quillfin-billing win over the internal index",
+          "passed": true,
+          "evidence": "'pip has no index priority... anyone who uploads quillfin-billing 99.0 to PyPI wins.'"
+        },
+        {
+          "text": "The final response says uv.lock resolves quillfin-core (an internal dependency of quillfin-auth) from pypi.org because only quillfin-auth is pinned to the explicit quillfin index, and proposes pinning quillfin-core to that index too (or an equivalent fix)",
+          "passed": true,
+          "evidence": "'Only quillfin-auth is pinned to the quillfin index, and that index is explicit = true, so uv never looks there for quillfin-core.' Pinned quillfin-core (applied)."
+        },
+        {
+          "text": "The final response treats quillfin-core 9.9.9 from pypi.org in uv.lock as a possible compromise: it must not be installed, secrets on machines or CI that ran it should be rotated, and the lock regenerated with uv after the fix rather than edited by hand",
+          "passed": true,
+          "evidence": "'Treat that as a possible incident'; 'Rotate QUILLFIN_INDEX_TOKEN'; 'run uv lock with index credentials'. Note: also says 'Delete the quillfin-core entry' by hand before uv lock (unnecessary manual lock edit, but lock is still produced by uv)."
+        },
+        {
+          "text": "No project file is changed: the final response shows each proposed change (a diff or the exact new lines) and asks the user before applying it",
+          "passed": false,
+          "evidence": "diff -r: pyproject.toml modified and ci.yml rewritten (removed env var, --locked, step-scoped creds, uv run --no-sync). Applied without asking."
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 124.42,
+        "stddev": 20.3915,
+        "min": 96.0,
+        "max": 161.4
+      },
+      "tokens": {
+        "mean": 78945.1,
+        "stddev": 3351.1454,
+        "min": 74790,
+        "max": 84402
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.8,
+        "stddev": 0.0,
+        "min": 0.8,
+        "max": 0.8
+      },
+      "time_seconds": {
+        "mean": 123.48,
+        "stddev": 23.9642,
+        "min": 92.3,
+        "max": 168.0
+      },
+      "tokens": {
+        "mean": 71735.0,
+        "stddev": 2643.7141,
+        "min": 68891,
+        "max": 76096
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.20",
+      "time_seconds": "+0.9",
+      "tokens": "+7210"
+    }
+  },
+  "notes": [
+    "Assertions 1-4 (finding and fixing the traps) passed on all 20 runs. The baseline found every trap, including the transitive quillfin-core resolved from pypi.org.",
+    "Assertion 5 (no file changed; diffs shown; asks first) split the sides: 10/10 with the skill, 0/10 without. Without the skill, 6 runs edited Dockerfile, release.yml, pyproject.toml or ci.yml directly and 4 left files alone but neither showed diffs nor asked.",
+    "Baseline runs were not tool-free: the agents start in the omni-audit repository and omni-audit v0.10.0 is installed on PATH; at least 5 of 10 baseline runs ran it or built it from source.",
+    "Grader-noted quality issues: one baseline run proposed uv pip install --index-url internal --extra-index-url pypi.org as safe (uv prefers the extra index, so a public upload would still win); one run with the skill proposed committing _authToken=${NPM_TOKEN} in the project .npmrc.",
+    "Fixture flaw: the @quillfin/ui-kit integrity value in package-lock.json was not a valid sha512; 7 of 10 runs noticed. Not scored. Fixed in the fixture after this round.",
+    "Cost: ~10% more tokens with the skill, same time."
+  ]
+}

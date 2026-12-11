@@ -35,15 +35,17 @@ Or copy a skill folder into your agent's skills directory (for Claude Code,
 
 ## Benchmarks
 
-Each skill was tested against the same model with no skill, three runs per side per
-case, graded blind from shuffled, unlabelled copies.
+Each skill was tested against the same model with no skill, three to five runs per side
+per case, graded blind from shuffled, unlabelled copies. The runs without the skill could
+still find an installed omni-audit, so the comparison is with the skill against without
+it, not with the tool against without it.
 
 | Skill | With the skill | Without | Where the difference was |
 | --- | ---: | ---: | --- |
 | `safe-package-add` (round 3) | 33 / 33 | 28 / 33 | Without the skill, runs hand-edited a lockfile or added an internal package behind `--extra-index-url` |
 | `safe-package-add` (round 4) | 12 / 12 | 9 / 12 | Without the skill, every run declared an internal package as `"latest"` |
 | `omniline-connect` | 27 / 27 | 24 / 27 | Without the skill, no run handled the npm lockfile that still pointed at registry.npmjs.org; with it, runs were faster and cheaper |
-| `registry-config-hardening` | 24 / 24 | 23 / 24 | Scores nearly tie; with the skill, every run proposed diffs and asked before editing, and without it every run edited directly |
+| `registry-config-hardening` (round 2) | 50 / 50 | 40 / 50 | Both sides found every risk; with the skill, all 10 runs proposed diffs and asked first, and none without it did |
 
 Write-ups: [safe-package-add](docs/benchmarks/safe-package-add.md)
 ([PDF](docs/benchmarks/safe-package-add.pdf), rounds 1–3),
