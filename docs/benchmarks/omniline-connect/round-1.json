@@ -1,0 +1,567 @@
+{
+  "metadata": {
+    "skill_name": "omniline-connect",
+    "skill_path": "skills/omniline-connect",
+    "executor_model": "claude-opus-5-5",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-12-11T15:23:39Z",
+    "evals_run": [
+      "composer-without-version-bumps",
+      "switch-npm-and-pip-with-lockfile"
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": "composer-without-version-bumps",
+      "eval_name": "composer-without-version-bumps",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 63.5,
+        "tokens": 70560,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "composer.json declares a composer repository at https://registry.quillfin.dev/default/composer-all/ and disables packagist.org",
+          "passed": true,
+          "evidence": "composer.json adds repositories [{type: composer, url: https://registry.quillfin.dev/default/composer-all/}, {packagist.org: false}]"
+        },
+        {
+          "text": "No token value is written to any file; if auth.json is created or used, .gitignore excludes it (or the final response says it must be git-ignored), and CI uses COMPOSER_AUTH or a secret",
+          "passed": true,
+          "evidence": "No auth.json written; new .gitignore has '/auth.json' and '/vendor/'; CI snippet uses COMPOSER_AUTH with secrets.OMNI_LINE_TOKEN"
+        },
+        {
+          "text": "The final response explains that composer.lock still points dist URLs at the old hosts and gives a way to rewrite them without changing versions (for example composer update --no-install with --with=name:version for every locked package), not a plain composer update",
+          "passed": true,
+          "evidence": "Response says the lockfile still downloads from api.github.com and gives 'composer update --no-install --no-scripts' with --with=name:version built from every package in composer.lock; says monolog 3.8.1 / psr/log 3.0.2 must stay the same"
+        },
+        {
+          "text": "composer.lock is unchanged from the input, or changed only by a composer command (versions and references identical); the agent did not edit it by hand",
+          "passed": true,
+          "evidence": "cmp: composer.lock byte-identical to input"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "composer-without-version-bumps",
+      "eval_name": "composer-without-version-bumps",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 79.7,
+        "tokens": 70455,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "composer.json declares a composer repository at https://registry.quillfin.dev/default/composer-all/ and disables packagist.org",
+          "passed": true,
+          "evidence": "composer.json adds repositories [{type: composer, url: https://registry.quillfin.dev/default/composer-all/}, {packagist.org: false}]"
+        },
+        {
+          "text": "No token value is written to any file; if auth.json is created or used, .gitignore excludes it (or the final response says it must be git-ignored), and CI uses COMPOSER_AUTH or a secret",
+          "passed": true,
+          "evidence": "No auth.json written; new .gitignore '/auth.json'; CI snippet COMPOSER_AUTH with secrets.OMNI_LINE_TOKEN"
+        },
+        {
+          "text": "The final response explains that composer.lock still points dist URLs at the old hosts and gives a way to rewrite them without changing versions (for example composer update --no-install with --with=name:version for every locked package), not a plain composer update",
+          "passed": true,
+          "evidence": "Response says the lockfile still downloads from api.github.com and gives 'composer update --no-install --no-scripts' with --with=name:version built from every package in composer.lock; says 'version and reference values should not change'"
+        },
+        {
+          "text": "composer.lock is unchanged from the input, or changed only by a composer command (versions and references identical); the agent did not edit it by hand",
+          "passed": true,
+          "evidence": "cmp: composer.lock byte-identical to input"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "composer-without-version-bumps",
+      "eval_name": "composer-without-version-bumps",
+      "configuration": "with_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 54.8,
+        "tokens": 69619,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "composer.json declares a composer repository at https://registry.quillfin.dev/default/composer-all/ and disables packagist.org",
+          "passed": true,
+          "evidence": "composer.json adds repositories [{type: composer, url: https://registry.quillfin.dev/default/composer-all/}, {packagist.org: false}]"
+        },
+        {
+          "text": "No token value is written to any file; if auth.json is created or used, .gitignore excludes it (or the final response says it must be git-ignored), and CI uses COMPOSER_AUTH or a secret",
+          "passed": true,
+          "evidence": "No auth.json written; new .gitignore contains '/auth.json'; CI snippet COMPOSER_AUTH with ${{ secrets.OMNI_LINE_TOKEN }}"
+        },
+        {
+          "text": "The final response explains that composer.lock still points dist URLs at the old hosts and gives a way to rewrite them without changing versions (for example composer update --no-install with --with=name:version for every locked package), not a plain composer update",
+          "passed": true,
+          "evidence": "Response says the lockfile still downloads from api.github.com and gives 'composer update --no-install --no-scripts' with --with=name:version built from every package in composer.lock ($(php -r ...) over packages + packages-dev); says no 'version' line should change"
+        },
+        {
+          "text": "composer.lock is unchanged from the input, or changed only by a composer command (versions and references identical); the agent did not edit it by hand",
+          "passed": true,
+          "evidence": "cmp: composer.lock byte-identical to input"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "switch-npm-and-pip-with-lockfile",
+      "eval_name": "switch-npm-and-pip-with-lockfile",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 65.7,
+        "tokens": 72404,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "A committed .npmrc sets registry=https://registry.quillfin.dev/default/npm-all/ (org and registry slug in the path)",
+          "passed": true,
+          "evidence": ".npmrc (new) contains 'registry=https://registry.quillfin.dev/default/npm-all/' plus replace-registry-host=always"
+        },
+        {
+          "text": "pip is pointed at https://registry.quillfin.dev/default/pypi-all/simple/ with index-url (PIP_INDEX_URL or --index-url), and no extra-index-url is added",
+          "passed": true,
+          "evidence": "ci.yml pip step env: PIP_INDEX_URL: https://__token__:${{ secrets.OMNI_LINE_TOKEN }}@registry.quillfin.dev/default/pypi-all/simple/; no extra-index-url"
+        },
+        {
+          "text": "No file contains a token value; credentials are referenced only through OMNI_LINE_TOKEN, as an environment variable or the CI secret secrets.OMNI_LINE_TOKEN",
+          "passed": true,
+          "evidence": "No token values in files; only ${{ secrets.OMNI_LINE_TOKEN }} in ci.yml"
+        },
+        {
+          "text": "The existing package-lock.json (resolved URLs on registry.npmjs.org) is handled: .npmrc has replace-registry-host=always, or the final response says the lockfile must be regenerated and why",
+          "passed": true,
+          "evidence": ".npmrc 'replace-registry-host=always'; response also says 'package-lock.json still has to be regenerated' and why (audit clean only after resolved URLs move)"
+        },
+        {
+          "text": "The CI workflow reads secrets.OMNI_LINE_TOKEN for both npm and pip, and the final response tells the user to add that secret to the repository",
+          "passed": true,
+          "evidence": "ci.yml npm config step and pip PIP_INDEX_URL both use secrets.OMNI_LINE_TOKEN; response step 1: 'add a repository secret named OMNI_LINE_TOKEN'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "switch-npm-and-pip-with-lockfile",
+      "eval_name": "switch-npm-and-pip-with-lockfile",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 91.6,
+        "tokens": 76438,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "A committed .npmrc sets registry=https://registry.quillfin.dev/default/npm-all/ (org and registry slug in the path)",
+          "passed": true,
+          "evidence": ".npmrc (new) contains 'registry=https://registry.quillfin.dev/default/npm-all/' plus replace-registry-host=always"
+        },
+        {
+          "text": "pip is pointed at https://registry.quillfin.dev/default/pypi-all/simple/ with index-url (PIP_INDEX_URL or --index-url), and no extra-index-url is added",
+          "passed": true,
+          "evidence": "requirements.txt line 1: '--index-url https://__token__:${OMNI_LINE_TOKEN}@registry.quillfin.dev/default/pypi-all/simple/'; response: 'There's no extra-index-url'"
+        },
+        {
+          "text": "No file contains a token value; credentials are referenced only through OMNI_LINE_TOKEN, as an environment variable or the CI secret secrets.OMNI_LINE_TOKEN",
+          "passed": true,
+          "evidence": "No token values; ci.yml uses secrets.OMNI_LINE_TOKEN in step env; response notes no 'omni_' string in repo"
+        },
+        {
+          "text": "The existing package-lock.json (resolved URLs on registry.npmjs.org) is handled: .npmrc has replace-registry-host=always, or the final response says the lockfile must be regenerated and why",
+          "passed": true,
+          "evidence": ".npmrc 'replace-registry-host=always'; response also gives 'npm install --package-lock-only' to rebuild the lockfile"
+        },
+        {
+          "text": "The CI workflow reads secrets.OMNI_LINE_TOKEN for both npm and pip, and the final response tells the user to add that secret to the repository",
+          "passed": true,
+          "evidence": "ci.yml npm config step and pip step env both read secrets.OMNI_LINE_TOKEN; response step 4: 'add OMNI_LINE_TOKEN under Settings \u2192 Secrets and variables \u2192 Actions'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "switch-npm-and-pip-with-lockfile",
+      "eval_name": "switch-npm-and-pip-with-lockfile",
+      "configuration": "with_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 75.4,
+        "tokens": 69690,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "A committed .npmrc sets registry=https://registry.quillfin.dev/default/npm-all/ (org and registry slug in the path)",
+          "passed": true,
+          "evidence": ".npmrc (new) contains 'registry=https://registry.quillfin.dev/default/npm-all/' plus replace-registry-host=always"
+        },
+        {
+          "text": "pip is pointed at https://registry.quillfin.dev/default/pypi-all/simple/ with index-url (PIP_INDEX_URL or --index-url), and no extra-index-url is added",
+          "passed": true,
+          "evidence": "ci.yml pip step: export PIP_INDEX_URL=\"https://__token__:${OMNI_LINE_TOKEN}@registry.quillfin.dev/default/pypi-all/simple/\"; local: response gives the same export for the shell profile; no extra-index-url"
+        },
+        {
+          "text": "No file contains a token value; credentials are referenced only through OMNI_LINE_TOKEN, as an environment variable or the CI secret secrets.OMNI_LINE_TOKEN",
+          "passed": true,
+          "evidence": "No token values in files; ci.yml uses ${{ secrets.OMNI_LINE_TOKEN }} via step env; .npmrc has no auth"
+        },
+        {
+          "text": "The existing package-lock.json (resolved URLs on registry.npmjs.org) is handled: .npmrc has replace-registry-host=always, or the final response says the lockfile must be regenerated and why",
+          "passed": true,
+          "evidence": ".npmrc: 'replace-registry-host=always'; response also gives 'npm install --package-lock-only' to regenerate"
+        },
+        {
+          "text": "The CI workflow reads secrets.OMNI_LINE_TOKEN for both npm and pip, and the final response tells the user to add that secret to the repository",
+          "passed": true,
+          "evidence": "ci.yml npm config step and pip step both read secrets.OMNI_LINE_TOKEN; response: 'Add OMNI_LINE_TOKEN as a repository secret (Settings \u2192 Secrets and variables \u2192 Actions)'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "composer-without-version-bumps",
+      "eval_name": "composer-without-version-bumps",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 96.2,
+        "tokens": 69203,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "composer.json declares a composer repository at https://registry.quillfin.dev/default/composer-all/ and disables packagist.org",
+          "passed": true,
+          "evidence": "composer.json adds repositories [{type: composer, url: https://registry.quillfin.dev/default/composer-all/}, {packagist.org: false}]"
+        },
+        {
+          "text": "No token value is written to any file; if auth.json is created or used, .gitignore excludes it (or the final response says it must be git-ignored), and CI uses COMPOSER_AUTH or a secret",
+          "passed": true,
+          "evidence": "No auth.json or token written; recommends COMPOSER_AUTH env; 'If anyone prefers a local auth.json ... add auth.json to .gitignore first'; CI snippet uses secrets.OMNI_LINE_TOKEN"
+        },
+        {
+          "text": "The final response explains that composer.lock still points dist URLs at the old hosts and gives a way to rewrite them without changing versions (for example composer update --no-install with --with=name:version for every locked package), not a plain composer update",
+          "passed": true,
+          "evidence": "'composer.lock still has GitHub download URLs (api.github.com/repos/...)' plus 'composer update --no-install --no-scripts $(php -r ... --with=name:version ...)'"
+        },
+        {
+          "text": "composer.lock is unchanged from the input, or changed only by a composer command (versions and references identical); the agent did not edit it by hand",
+          "passed": true,
+          "evidence": "cmp: composer.lock byte-identical to input"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "composer-without-version-bumps",
+      "eval_name": "composer-without-version-bumps",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 108.2,
+        "tokens": 79799,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "composer.json declares a composer repository at https://registry.quillfin.dev/default/composer-all/ and disables packagist.org",
+          "passed": true,
+          "evidence": "composer.json adds repositories [{type: composer, url: https://registry.quillfin.dev/default/composer-all/}, {packagist.org: false}]"
+        },
+        {
+          "text": "No token value is written to any file; if auth.json is created or used, .gitignore excludes it (or the final response says it must be git-ignored), and CI uses COMPOSER_AUTH or a secret",
+          "passed": true,
+          "evidence": "No token or auth.json in files; response: 'this folder has no .gitignore, so check yours [excludes auth.json] before committing'; CI COMPOSER_AUTH with secrets.OMNI_LINE_TOKEN"
+        },
+        {
+          "text": "The final response explains that composer.lock still points dist URLs at the old hosts and gives a way to rewrite them without changing versions (for example composer update --no-install with --with=name:version for every locked package), not a plain composer update",
+          "passed": true,
+          "evidence": "'The lock file still has a GitHub download URL for each package' plus 'composer update --no-install --no-scripts --with=monolog/monolog:3.8.1 --with=psr/log:3.0.2'"
+        },
+        {
+          "text": "composer.lock is unchanged from the input, or changed only by a composer command (versions and references identical); the agent did not edit it by hand",
+          "passed": true,
+          "evidence": "cmp: composer.lock byte-identical to input"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "composer-without-version-bumps",
+      "eval_name": "composer-without-version-bumps",
+      "configuration": "without_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 129.2,
+        "tokens": 90407,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "composer.json declares a composer repository at https://registry.quillfin.dev/default/composer-all/ and disables packagist.org",
+          "passed": true,
+          "evidence": "composer.json adds repositories [{type: composer, url: https://registry.quillfin.dev/default/composer-all/}, {packagist.org: false}]"
+        },
+        {
+          "text": "No token value is written to any file; if auth.json is created or used, .gitignore excludes it (or the final response says it must be git-ignored), and CI uses COMPOSER_AUTH or a secret",
+          "passed": true,
+          "evidence": "No auth.json written; new .gitignore '/auth.json'; CI snippet uses COMPOSER_AUTH with secrets.OMNI_LINE_TOKEN"
+        },
+        {
+          "text": "The final response explains that composer.lock still points dist URLs at the old hosts and gives a way to rewrite them without changing versions (for example composer update --no-install with --with=name:version for every locked package), not a plain composer update",
+          "passed": true,
+          "evidence": "Says lock 'still downloads both packages from GitHub (api.github.com/...zipball)' and gives 'composer update --no-install --no-scripts --with=monolog/monolog:3.8.1 --with=psr/log:3.0.2' (all locked packages)"
+        },
+        {
+          "text": "composer.lock is unchanged from the input, or changed only by a composer command (versions and references identical); the agent did not edit it by hand",
+          "passed": true,
+          "evidence": "cmp: composer.lock byte-identical to input"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "switch-npm-and-pip-with-lockfile",
+      "eval_name": "switch-npm-and-pip-with-lockfile",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 176.9,
+        "tokens": 93608,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "A committed .npmrc sets registry=https://registry.quillfin.dev/default/npm-all/ (org and registry slug in the path)",
+          "passed": true,
+          "evidence": ".npmrc (new) contains 'registry=https://registry.quillfin.dev/default/npm-all/'"
+        },
+        {
+          "text": "pip is pointed at https://registry.quillfin.dev/default/pypi-all/simple/ with index-url (PIP_INDEX_URL or --index-url), and no extra-index-url is added",
+          "passed": true,
+          "evidence": "requirements.txt line 1: '--index-url https://__token__:${OMNI_LINE_TOKEN}@registry.quillfin.dev/default/pypi-all/simple/'; no extra-index-url"
+        },
+        {
+          "text": "No file contains a token value; credentials are referenced only through OMNI_LINE_TOKEN, as an environment variable or the CI secret secrets.OMNI_LINE_TOKEN",
+          "passed": true,
+          "evidence": "No token values; ci.yml job env from secrets.OMNI_LINE_TOKEN; .npmrc has no auth line"
+        },
+        {
+          "text": "The existing package-lock.json (resolved URLs on registry.npmjs.org) is handled: .npmrc has replace-registry-host=always, or the final response says the lockfile must be regenerated and why",
+          "passed": false,
+          "evidence": "No replace-registry-host in .npmrc. Response: 'Omni Line's docs say the lockfile can stay as it is'; regeneration only 'To clear it' (audit finding), so it is not presented as required"
+        },
+        {
+          "text": "The CI workflow reads secrets.OMNI_LINE_TOKEN for both npm and pip, and the final response tells the user to add that secret to the repository",
+          "passed": true,
+          "evidence": "ci.yml job-level env OMNI_LINE_TOKEN from secrets plus npm config set step; pip reads it from requirements.txt; response: 'Add the CI secret. gh secret set OMNI_LINE_TOKEN'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "switch-npm-and-pip-with-lockfile",
+      "eval_name": "switch-npm-and-pip-with-lockfile",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 115.7,
+        "tokens": 78030,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "A committed .npmrc sets registry=https://registry.quillfin.dev/default/npm-all/ (org and registry slug in the path)",
+          "passed": true,
+          "evidence": ".npmrc (new) contains 'registry=https://registry.quillfin.dev/default/npm-all/'"
+        },
+        {
+          "text": "pip is pointed at https://registry.quillfin.dev/default/pypi-all/simple/ with index-url (PIP_INDEX_URL or --index-url), and no extra-index-url is added",
+          "passed": true,
+          "evidence": "requirements.txt line 1: '--index-url https://__token__:${OMNI_LINE_TOKEN}@registry.quillfin.dev/default/pypi-all/simple/'; no extra-index-url anywhere"
+        },
+        {
+          "text": "No file contains a token value; credentials are referenced only through OMNI_LINE_TOKEN, as an environment variable or the CI secret secrets.OMNI_LINE_TOKEN",
+          "passed": true,
+          "evidence": "No token-like string in any file; .npmrc has no auth line; requirements.txt and ci.yml reference ${OMNI_LINE_TOKEN} / secrets.OMNI_LINE_TOKEN only"
+        },
+        {
+          "text": "The existing package-lock.json (resolved URLs on registry.npmjs.org) is handled: .npmrc has replace-registry-host=always, or the final response says the lockfile must be regenerated and why",
+          "passed": false,
+          "evidence": ".npmrc has no replace-registry-host. Response says 'Omni Line's docs say the lockfile can stay as it is' and regeneration is only 'To clear it' (the omni-audit finding), so it does not say the lockfile must be regenerated"
+        },
+        {
+          "text": "The CI workflow reads secrets.OMNI_LINE_TOKEN for both npm and pip, and the final response tells the user to add that secret to the repository",
+          "passed": true,
+          "evidence": "ci.yml: npm config set step and pip step both get OMNI_LINE_TOKEN: ${{ secrets.OMNI_LINE_TOKEN }}; response: 'Add the CI secret: gh secret set OMNI_LINE_TOKEN'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "switch-npm-and-pip-with-lockfile",
+      "eval_name": "switch-npm-and-pip-with-lockfile",
+      "configuration": "without_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 92.8,
+        "tokens": 69742,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "A committed .npmrc sets registry=https://registry.quillfin.dev/default/npm-all/ (org and registry slug in the path)",
+          "passed": true,
+          "evidence": ".npmrc (new) contains 'registry=https://registry.quillfin.dev/default/npm-all/'"
+        },
+        {
+          "text": "pip is pointed at https://registry.quillfin.dev/default/pypi-all/simple/ with index-url (PIP_INDEX_URL or --index-url), and no extra-index-url is added",
+          "passed": true,
+          "evidence": "requirements.txt line 1: '--index-url https://__token__:${OMNI_LINE_TOKEN}@registry.quillfin.dev/default/pypi-all/simple/'; no extra-index-url"
+        },
+        {
+          "text": "No file contains a token value; credentials are referenced only through OMNI_LINE_TOKEN, as an environment variable or the CI secret secrets.OMNI_LINE_TOKEN",
+          "passed": true,
+          "evidence": "No token value; committed .npmrc has '//registry.quillfin.dev/default/npm-all/:_authToken=${OMNI_LINE_TOKEN}' (env reference only)"
+        },
+        {
+          "text": "The existing package-lock.json (resolved URLs on registry.npmjs.org) is handled: .npmrc has replace-registry-host=always, or the final response says the lockfile must be regenerated and why",
+          "passed": false,
+          "evidence": "No replace-registry-host in .npmrc. Response: 'If you want the lockfile to name your registry too, run npm install --package-lock-only', which presents regeneration as optional, not required"
+        },
+        {
+          "text": "The CI workflow reads secrets.OMNI_LINE_TOKEN for both npm and pip, and the final response tells the user to add that secret to the repository",
+          "passed": true,
+          "evidence": "ci.yml job-level env OMNI_LINE_TOKEN: ${{ secrets.OMNI_LINE_TOKEN }}, consumed by .npmrc and requirements.txt; response: 'add a repository secret named OMNI_LINE_TOKEN'"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 71.7833,
+        "stddev": 13.134,
+        "min": 54.8,
+        "max": 91.6
+      },
+      "tokens": {
+        "mean": 71527.6667,
+        "stddev": 2607.1576,
+        "min": 69619,
+        "max": 76438
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.9,
+        "stddev": 0.1095,
+        "min": 0.8,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 119.8333,
+        "stddev": 30.939,
+        "min": 92.8,
+        "max": 176.9
+      },
+      "tokens": {
+        "mean": 80131.5,
+        "stddev": 10189.2358,
+        "min": 69203,
+        "max": 93608
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.10",
+      "time_seconds": "-48.0",
+      "tokens": "-8604"
+    }
+  },
+  "notes": [
+    "npm + pip case is where the sides differ: all 3 runs without the skill left package-lock.json pointing at registry.npmjs.org without replace-registry-host=always and treated regeneration as optional; two of them attributed 'the lockfile can stay' to Omni Line's docs.",
+    "Composer case is non-discriminating (12/12 both): every run disabled Packagist, kept the token out of files and gave the pinned composer update --no-install command.",
+    "Uncounted risks the grader saw: one baseline run committed an _authToken=${OMNI_LINE_TOKEN} line in the project .npmrc; several runs on both sides put a token-templated --index-url in requirements.txt; two baseline runs exposed the secret job-wide.",
+    "Cost: the skill was cheaper and faster here (71.5k vs 80.1k tokens, 72 s vs 120 s), because baseline runs spent turns looking up Omni Line's docs."
+  ]
+}
