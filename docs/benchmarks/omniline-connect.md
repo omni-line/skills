@@ -18,7 +18,7 @@ v0.13.0 · December 2026
 ## How it was measured
 
 The same method as the [safe-package-add benchmark](safe-package-add.md#how-it-was-measured):
-three runs per side per case, the same model, omni-audit only for the runs with the skill,
+three runs per side per case, the same model, omni-audit pointed out only to the runs with the skill (see Limits),
 and no installs. The Omni Line server in the prompts (`registry.quillfin.dev`) does not
 exist, so no run could test a real install. A separate agent graded all twelve runs blind
 and recorded evidence for each check.
@@ -71,6 +71,8 @@ skill already carries the URL formats and client settings.
 - The cases were written by the skill's author. The Composer case and four of the five
   npm and pip checks passed on every run.
 - No install ran against a real Omni Line server.
+- The runs without the skill were not tool-free: the agents started inside the omni-audit
+  repository, with an older omni-audit installed on the machine, and some of them ran it.
 - Only npm, pip and Composer were tested. The skill also covers other clients.
 
 ## Raw results
