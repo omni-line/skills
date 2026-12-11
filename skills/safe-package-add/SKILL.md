@@ -30,23 +30,27 @@ pretend a manual look-up is equivalent.
 
 ## 2. Check every new name, before editing anything
 
-Pass names, not version specs, and every name you are about to add in one call:
+Pass every name you are about to add in one call, without a version. A version
+goes in only to confirm one you picked after a `malicious`/`high` result (below);
+never pass a range such as `chalk@^5`.
 
 ```bash
 omni-audit check --ecosystem <ecosystem> --agent <name> [<name>...]
 ```
 
-| Package manager | `--ecosystem` | Name format |
-| --- | --- | --- |
-| npm, Yarn, pnpm, Bun | `npm` | `lodash`, `@scope/pkg` |
-| pip, uv, Poetry, Pipenv | `pypi` | `requests` |
-| Composer | `composer` | `vendor/package` |
-| Go modules | `go` | `github.com/spf13/cobra` |
-| Cargo | `cargo` | `serde` |
-| gem, Bundler | `rubygems` | `rails` |
-| Maven, Gradle (Maven Central) | `maven` | `groupId:artifactId` |
-| Conan | `conan` | `zlib` |
-| Docker Hub images | `docker` | `library/nginx` for official images, `owner/image` otherwise |
+| Package manager | `--ecosystem` | Name format | With an exact version |
+| --- | --- | --- | --- |
+| npm, Yarn, pnpm, Bun | `npm` | `lodash`, `@scope/pkg` | `chalk@5.6.2`, `@scope/pkg@1.2.3` |
+| pip, uv, Poetry, Pipenv | `pypi` | `requests` | `requests==2.32.3` |
+| Composer | `composer` | `vendor/package` | `vendor/package:1.2.3` |
+| Go modules | `go` | `github.com/spf13/cobra` | `github.com/spf13/cobra@v1.8.1` |
+| Cargo | `cargo` | `serde` | `serde@1.0.210` |
+| gem, Bundler | `rubygems` | `rails` | `rails@7.2.1` |
+| Maven, Gradle (Maven Central) | `maven` | `groupId:artifactId` | `groupId:artifactId:1.2.3` |
+| Conan | `conan` | `zlib` | none |
+| Docker Hub images | `docker` | `library/nginx` for official images, `owner/image` otherwise | none |
+
+Versions in `check` need omni-audit 0.14.0 or later; older releases reject them.
 
 Read the JSON `decision` and each finding's `reason` and `severity`:
 
@@ -56,7 +60,7 @@ Read the JSON `decision` and each finding's `reason` and `severity`:
 | `block`, `typosquat` | One or two edits from a popular package (`suggestions` names it). | If `actions` has `type: rename` with `confidence: high`, use the suggested name and tell the user you corrected it. Otherwise show both names and ask which one they meant. |
 | `block`, `unclaimed` | No package with this name exists on the public registry. | Decide where the name would be installed from; see "Unclaimed names" below. Never invent a replacement name. |
 | `block`, `malicious`, `critical` | Every version of this package is known malware. | Do not install it. Tell the user plainly. If it is already in the project, this is an incident: say that any machine or CI runner that installed it should be treated as compromised. |
-| `block`, `malicious`, `high` | A legitimate package with some compromised versions (a hijacked maintainer account, for example). The name check cannot see which version you will get. | The name is fine; the version is the risk. Open the advisory in `url` (OSV lists the affected versions), pick an exact version outside that list, usually the latest release that is not listed, and continue to step 3 with that version pinned. |
+| `block`, `malicious`, `high` | A legitimate package with some compromised versions (a hijacked maintainer account, for example). The name check cannot see which version you will get. | The name is fine; the version is the risk. Pick an exact version outside the finding's `affected_versions`, usually the latest release that is not listed, and run `check` again with that version. Continue to step 3 with it pinned only if the result is `allow`. If the finding has no `affected_versions` (omni-audit before 0.14.0), read the affected versions from the advisory in `url` instead and skip the second check. |
 | `unknown`, or exit code 2 | The registry lookup failed. | The name is not verified. Retry once; if it still fails, tell the user instead of installing. |
 
 Never add `--allow`, `--ignore`, or `--fail-on none` to make a name pass: they hide
@@ -125,8 +129,8 @@ Say which names were checked, the decision for each, any name you corrected or
 version you pinned and why, and the result of the post-install scan. Keep it short
 when everything was `allow`.
 
-Cite only advisory ids, versions, and dates that came from omni-audit or a page
-you actually opened (the OSV link in the finding). Do not add advisory ids,
+Cite only advisory ids, versions, and dates that came from omni-audit (`ids`,
+`affected_versions`) or a page you actually opened (the OSV link in the finding). Do not add advisory ids,
 incident names, or affected versions from memory: a wrong id in a security report
 sends the user chasing the wrong thing.
 
