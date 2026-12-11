@@ -3,6 +3,8 @@
 Open [Agent Skills](https://agentskills.io) for software supply-chain safety, for
 Claude Code, Codex, Cursor, and any agent that reads `SKILL.md`. Free to use, MIT
 licensed. No account, license, or Omni Line instance is needed for the first three.
+The [wiki](https://github.com/omni-line/skills/wiki) covers each skill, updating,
+benchmarks, and contributing in more detail.
 
 | Skill | What it does | Needs |
 | --- | --- | --- |
