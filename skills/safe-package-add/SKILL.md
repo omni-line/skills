@@ -57,8 +57,8 @@ Read the JSON `decision` and each finding's `reason` and `severity`:
 | Result | What it means | Do |
 | --- | --- | --- |
 | `allow` | Name exists publicly, is not a near-miss of a popular package, and has no known malicious versions. | Go to step 3. |
-| `block`, `typosquat` | One or two edits from a popular package (`suggestions` names it). | If `actions` has `type: rename` with `confidence: high` (a plain typo: the name does not exist on the registry), use the suggested name and tell the user you corrected it. Otherwise show both names and ask which one they meant: a name that exists may be a different real package (`authx` is not `authy`) or a published typosquat, and only the user knows which they wanted. If the same name also has a `malicious`, `critical` finding, refuse it as malware (row below) and never offer it as a choice: ask only whether to add the suggestion. |
-| `block`, `unclaimed` | No package with this name exists on the public registry. | Decide where the name would be installed from; see "Unclaimed names" below. Never invent a replacement name. If `actions` also has a `rename` with `confidence: high` for this name, it is a plain typo: apply that rename and tell the user (typosquat row), instead of withholding the name, unless the project routes this name to a private registry; then ask. |
+| `block`, `typosquat` | One or two edits from a popular package (`suggestions` names it). | If `actions` has `type: rename` with `confidence: high` (a plain typo: the name does not exist on the registry) and the project has no private registry, use the suggested name and tell the user you corrected it; with a private registry, follow "Unclaimed names" below. Otherwise show both names and ask which one they meant: a name that exists may be a different real package (`authx` is not `authy`) or a published typosquat, and only the user knows which they wanted. If the same name also has a `malicious`, `critical` finding, refuse it as malware (row below) and never offer it as a choice: ask only whether to add the suggestion. |
+| `block`, `unclaimed` | No package with this name exists on the public registry. | Decide where the name would be installed from; see "Unclaimed names" below, which also says when a `rename` in `actions` applies. Never invent a replacement name. |
 | `block`, `malicious`, `critical` | Every version of this package is known malware. | Do not install it. Tell the user plainly. If it is already in the project, this is an incident: say that any machine or CI runner that installed it should be treated as compromised. |
 | `block`, `malicious`, `high` | A legitimate package with some compromised versions (a hijacked maintainer account, for example). The name check cannot see which version you will get. | The name is fine; the version is the risk. Pick an exact version outside the finding's `affected_versions`, usually the latest release that is not listed, and run `check` again with that version. Continue to step 3 with it pinned only if the result is `allow`. If the finding has no `affected_versions` (omni-audit before 0.14.0), read the affected versions from the advisory in `url` instead and skip the second check. |
 | `unknown`, or exit code 2 | The registry lookup failed. | The name is not verified. Retry once; if it still fails, tell the user instead of installing. |
@@ -70,26 +70,37 @@ the finding without changing what gets installed.
 
 "Unclaimed" means the name is free on the public registry. Whether that is a
 problem depends on where this project's package manager would fetch it, so read
-the project's registry configuration before deciding:
+the project's registry configuration before deciding. The same name often also has
+a typosquat finding, and sometimes a `rename` with `confidence: high` in `actions`.
+Apply that rename on your own only when the project has no private registry (last
+case below): with a private registry in play, the user may mean an internal package
+that happens to sit one edit from a popular one, and renaming it would install the
+public package instead.
 
 - **Routed only to a private registry.** An npm `@scope` mapped with
   `@scope:registry=` in the project's `.npmrc` (or `npmScopes` in `.yarnrc.yml`), a
   Composer repository with `"only"` covering the name, a Cargo dependency with
   `registry =`, a uv/Poetry source marked explicit for that package, a Gemfile
   `source ... do` block. The package manager never asks the public registry for
-  it, so **add the dependency as requested.** Then tell the user the name (or
-  scope/vendor) is unclaimed publicly and recommend claiming it there (an npm
-  organization, a Packagist vendor, a placeholder on PyPI), so a future
-  misconfigured machine cannot pull an impostor.
+  it. If the name also has a typosquat suggestion, do not add or rename yet: show
+  the requested name and the suggestion, and ask whether they meant the internal
+  package or the public one. Otherwise **add the dependency as requested.** Then
+  tell the user the name (or scope/vendor) is unclaimed publicly and recommend
+  claiming it there (an npm organization, a Packagist vendor, a placeholder on
+  PyPI), so a future misconfigured machine cannot pull an impostor.
 - **Reachable from the public registry.** An unscoped npm name, a scope with no
   mapping, or a Python index added with `--extra-index-url` / `extra-index-url`
   (pip installs the highest version found on *any* index). This is a live
   dependency-confusion risk: anyone can publish the name publicly with a higher
   version. **Do not add the line yet.** Explain the risk and offer the fix (a single
   `--index-url` that serves internal and public packages, a scope mapping, or
-  claiming the name publicly) and let the user choose.
-- **No private registry in sight.** The name is probably wrong, often a
-  hallucination. Do not add it; search for the real package, check that name too,
+  claiming the name publicly) and let the user choose. If the name also has a
+  typosquat suggestion, name it in the same question, and do not rename on your own
+  even when `actions` has one.
+- **No private registry in sight.** The name is probably wrong. If `actions` has a
+  `rename` with `confidence: high` for it, it is a plain typo: add the suggested name
+  and tell the user you corrected it (typosquat row). Otherwise it is often a
+  hallucination: do not add it; search for the real package, check that name too,
   and ask the user.
 
 ## 3. Install, then check what got locked
