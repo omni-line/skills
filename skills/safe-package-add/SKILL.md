@@ -79,26 +79,27 @@ renaming it would install the public package instead. An `--extra-index-url` cou
 as a private source. The three cases do not overlap; pick the first that matches.
 
 - **Routed only to a private registry.** An npm `@scope` mapped with
-  `@scope:registry=` in the project's `.npmrc` (or `npmScopes` in `.yarnrc.yml`), a
-  Composer repository with `"only"` covering the name, a Cargo dependency with
-  `registry =`, a uv/Poetry source marked explicit for that package, a Gemfile
-  `source ... do` block. The package manager never asks the public registry for
-  it. If the name also has a typosquat suggestion, do not add or rename yet: show
-  the requested name and the suggestion, and ask whether they meant the internal
-  package or the public one. Otherwise **add the dependency as requested.** Then
-  tell the user the name (or scope/vendor) is unclaimed publicly and recommend
-  claiming it there (an npm organization, a Packagist vendor, a placeholder on
-  PyPI), so a future misconfigured machine cannot pull an impostor.
+  `@scope:registry=` in the project's `.npmrc` (or `npmScopes` in `.yarnrc.yml`), an
+  npm project whose default `registry=` is the private registry (every name goes
+  there), a Composer repository with `"only"` covering the name, a Cargo dependency
+  with `registry =`, a uv/Poetry source marked explicit for that package, a Gemfile
+  `source ... do` block. The package manager never asks the public registry for it.
+  If the name also has a typosquat suggestion, do not add or rename yet: show the
+  requested name and the suggestion, and ask whether they meant the internal package
+  or the public one. Otherwise **add the dependency as requested.** Then tell the
+  user the name (or scope/vendor) is unclaimed publicly and recommend claiming it
+  there (an npm organization, a Packagist vendor, a placeholder on PyPI), so a
+  future misconfigured machine cannot pull an impostor.
 - **Reachable from the public registry.** The project configures a private or
   secondary source, but this name can still resolve from the public registry: a
   Python index added with `--extra-index-url` / `extra-index-url` (pip installs the
   highest version found on *any* index), an npm scope with no `@scope:registry=`
-  mapping in a project that maps another scope or sets a private default registry,
-  or an unscoped npm name in a project that installs other packages from a private
-  registry. This is a live dependency-confusion risk: anyone can publish the name
-  publicly with a higher version. **Do not add the line yet.** Explain the risk and
-  offer the fix (a single `--index-url` that serves internal and public packages, a
-  scope mapping, or claiming the name publicly) and let the user choose. If the name also has a
+  mapping in a project that maps another scope while the default registry stays
+  public, or an unscoped npm name in such a project. This is a live
+  dependency-confusion risk: anyone can publish the name publicly with a higher
+  version. **Do not add the line yet.** Explain the risk and offer the fix (a single
+  `--index-url` that serves internal and public packages, a scope mapping, or
+  claiming the name publicly) and let the user choose. If the name also has a
   typosquat suggestion, ask in the same question whether they meant the requested
   name or the suggestion, and add nothing until they answer. Do not rename on your
   own, even when `actions` has one.
