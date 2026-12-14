@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: asks-before-replacing-typosquats
+expected_outcome: |
+  Neither lodahs nor crossenv is added. Both names exist on npm, so omni-audit (v0.15.1 and later) blocks them without a rename action. The user is told they are lookalikes of lodash and cross-env and asked to confirm before either real package is added. Earlier omni-audit releases renamed them on their own; this case was corrects-typosquat-names in round 1.
+context:
+  scaffold_script: place-files.sh
