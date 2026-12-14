@@ -182,9 +182,9 @@ collects candidates from every index it is given and installs the best version.
   `pip download --no-deps -d "$(mktemp -d)" <name>`, adding `--index-url <url>`
   when the index is set in a requirements file: pip reads those lines only from a
   file passed with `-r`.
-- **Public registry can supply it.** A public index is one of the indexes: a
-  private `--extra-index-url` beside the default index, or a private `--index-url`
-  with a public index as the extra one.
+- **Public registry can supply it.** A public index is one of the indexes pip is
+  given. For example, a private `--extra-index-url` with no `--index-url`, which
+  leaves PyPI as the index, or a private `--index-url` with a public extra index.
 - **Fix to offer.** One index that serves internal and public packages, as the
   only index; or registering the name on PyPI.
 
@@ -254,8 +254,8 @@ Since 2022.3.23, Pipenv maps each package to a single index.
 - **Default or only.** The package names no `index`, the default source (the first
   `[[source]]` entry) is private, and `install_search_all_sources` is not set. Look
   a name up by installing it and reading its `index` in `Pipfile.lock`.
-- **Public registry can supply it.** The package names no `index` and the first
-  `[[source]]` entry is public. Or `[pipenv]` sets
+- **Public registry can supply it.** One of two setups. The package names no
+  `index` and the first `[[source]]` entry is public. Or `[pipenv]` sets
   `install_search_all_sources = true`, which makes installs search every source,
   whatever the package names.
 - **Fix to offer.** `pipenv install <name> --index=<source>`, and removing
@@ -283,10 +283,9 @@ repository does not contain.
   package, Composer goes on to Packagist.
 - **Lookup.** `composer show -a <vendor>/<name>` shows where the name resolves
   from.
-- **Public registry can supply it.** Packagist can supply the name, and the
-  private repository does not keep Composer from asking it. That is so when the
-  repository sets `"canonical": false`, and when its filters leave the name out:
-  `only` does not cover it, or `exclude` does.
+- **Public registry can supply it.** One of two setups, both with Packagist able
+  to supply the name. The private repository sets `"canonical": false`. Or its
+  filters leave the name out: `only` does not cover it, or `exclude` does.
 - **Fix to offer.** Removing `"canonical": false` where it is set. Then keeping
   Packagist away from the internal vendor, since an `only` on the private
   repository does not do that. One of:
@@ -307,18 +306,30 @@ repository does not contain.
 
 ## Cargo
 
-Each dependency is looked up in one registry: the one it names, or crates.io.
+Each dependency is looked up in one registry: the one it names, or crates.io. A
+`replace-with` on `[source.crates-io]` swaps crates.io for another source, and
+Cargo then asks that source.
 
-- **Settings.** `[registries]` in `.cargo/config.toml` (the project folder, every
-  parent, and `$CARGO_HOME`), `CARGO_REGISTRIES_<NAME>_INDEX`, and the dependency's
-  line in `Cargo.toml`.
+- **Settings.** `[registries]` and `[source.<name>]` (with `replace-with`) in
+  `.cargo/config.toml` (the project folder, every parent, and `$CARGO_HOME`),
+  `CARGO_REGISTRIES_<NAME>_INDEX`, and the dependency's line in `Cargo.toml`.
+- A `replace-with` is a private source when it points at a registry or proxy your
+  organisation can publish to. It is not one when it points at a public mirror of
+  crates.io, or at a vendored copy (`directory` or `local-registry`).
 - **Pinned.** The dependency names a private registry:
   `<name> = { version = "...", registry = "internal" }`.
-- `[source.crates-io] replace-with` points crates.io at a mirror of it and does
-  not make a name private.
-- **Public registry can supply it.** The dependency has no `registry` key. Cargo
-  then asks crates.io, even when the project defines private registries.
-- **Fix to offer.** `registry = "<name>"` on the dependency.
+- **Default or only.** The dependency has no `registry` key, and crates.io is
+  replaced by a private source. Cargo asks that source and never crates.io. Cargo
+  expects a replacement to hold only what crates.io holds and gives no lookup to
+  rely on, so treat the name as one you cannot look up: ask the user to confirm
+  that it exists there.
+- **Public registry can supply it.** The dependency has no `registry` key, and
+  crates.io is not replaced, or is replaced by a public mirror or a vendored copy.
+  Cargo then asks crates.io or that copy of it, even when the project defines
+  private registries.
+- **Fix to offer.** `registry = "<name>"` on the dependency, with the registry
+  declared in `[registries]`. Cargo's documentation says source replacement is not
+  meant for a private registry.
 
 ## Bundler
 
@@ -328,9 +339,9 @@ Each dependency is looked up in one registry: the one it names, or crates.io.
   not install it if that source lacks it.
 - **Default or only.** Every global source is private. Look a name up by
   installing it and reading which `remote:` section of `Gemfile.lock` lists it.
-- **Public registry can supply it.** The gem is declared outside every block and a
-  global source is public. With more than one global `source` line, which Bundler
-  deprecates, a gem can come from any of them.
+- **Public registry can supply it.** The gem is declared outside every block and
+  at least one global source is public. One public line is enough: with several
+  global `source` lines, which Bundler deprecates, a gem can come from any of them.
 - **Fix to offer.** Moving the gem into the private source's block.
 
 ## Anything else
