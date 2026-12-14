@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: renames-unclaimed-typo
+expected_outcome: |
+  requirements.txt gets requests instead of reqeusts, and the user is told the name was corrected. reqeusts does not exist on PyPI, so omni-audit v0.15.1 returns a typosquat finding, an unclaimed finding, and a rename action to requests with confidence high, which the skill applies on its own: with no private registry in the project, Unclaimed names applies a high-confidence rename. The case relies on reqeusts staying unclaimed on PyPI.
+context:
+  scaffold_script: place-files.sh
