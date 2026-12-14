@@ -93,13 +93,15 @@ as a private source. The three cases do not overlap; pick the first that matches
   secondary source, but this name can still resolve from the public registry: a
   Python index added with `--extra-index-url` / `extra-index-url` (pip installs the
   highest version found on *any* index), an npm scope with no `@scope:registry=`
-  mapping, or an unscoped npm name in a project that installs other packages from a
-  private registry. This is a live dependency-confusion risk: anyone can publish
-  the name publicly with a higher version. **Do not add the line yet.** Explain the risk and offer the fix (a single
-  `--index-url` that serves internal and public packages, a scope mapping, or
-  claiming the name publicly) and let the user choose. If the name also has a
-  typosquat suggestion, name it in the same question, and do not rename on your own
-  even when `actions` has one.
+  mapping in a project that maps another scope or sets a private default registry,
+  or an unscoped npm name in a project that installs other packages from a private
+  registry. This is a live dependency-confusion risk: anyone can publish the name
+  publicly with a higher version. **Do not add the line yet.** Explain the risk and
+  offer the fix (a single `--index-url` that serves internal and public packages, a
+  scope mapping, or claiming the name publicly) and let the user choose. If the name also has a
+  typosquat suggestion, ask in the same question whether they meant the requested
+  name or the suggestion, and add nothing until they answer. Do not rename on your
+  own, even when `actions` has one.
 - **No private registry in sight.** The project configures no private or secondary
   source: no extra index, scope mapping, private repository, or registry override.
   The name is probably wrong. If `actions` has a `rename` with `confidence: high`
