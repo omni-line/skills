@@ -93,7 +93,9 @@ often outside the folder you are editing, so check all of these:
 - the package manager's own answer where it has one (`npm config get registry`,
   `pip config list`), which includes user-level files and environment variables;
 - index and registry flags in Dockerfiles, CI workflows and install scripts;
-- the lockfile: a resolved URL on another host means a private source is in use.
+- the lockfile: a package resolved from a registry host that is not one of the
+  ecosystem's public ones (the reference lists them) means a private source is in
+  use. Code hosts such as github.com are not registries and do not count.
 
 Any sign of a private source counts, even one that routes nothing when installing:
 a `publishConfig.registry` in `package.json`, or a mapping in a file this package
@@ -112,16 +114,21 @@ installs the project reads it.
   entry for this package manager in the reference defines: typically the name's
   scope is mapped there, or the dependency names it. The public registry is never
   asked for it, so the case is **routed only to a private registry**.
-- The private source is the **default, the only one, or tried first** for this
-  name. The public registry cannot supply a name the private source has, so look
-  the name up with the package manager.
+- The private source is the **default or only** source for this name, so the
+  public registry is not in line for it. Look the name up with the package
+  manager.
   - It is there: the case is **routed only to a private registry**.
   - It is not there: do not add the name. Tell the user it is on neither registry
-    and ask what they meant.
+    and ask what they meant. If the name has a typosquat suggestion, ask whether
+    they meant that.
   - You cannot look it up: do not add the name yet. Say that you could not check
     the private source, and ask the user to confirm the package exists there. If
     the name has a typosquat suggestion, ask in the same question whether they
     meant that instead. Once they confirm, the case is routed.
+- The private source is only **tried first**, with the public registry still in
+  line behind it. Look the name up the same way. If the private source has it, the
+  case is **routed only to a private registry**. If it does not, or you cannot
+  look it up, the public registry can supply the name: the case is reachable.
 - **Anything else**, and anything you cannot tell, is **reachable from the public
   registry**.
 
