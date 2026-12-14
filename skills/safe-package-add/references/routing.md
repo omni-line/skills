@@ -20,33 +20,43 @@ A private source counts for question 1 wherever it is set, so look in all of the
   an index or registry flag when they install this project.
 - **The lockfile.** List the hosts in its resolved URLs with
   `grep -Eo 'https?://[^/" ]+' <lockfile> | sort -u`. A package registry or index
-  host that is not one of the public ones means a private source is in use, even
-  when its configuration is not in the repository. The public ones are:
-  - npm, pnpm, Yarn: registry.npmjs.org, registry.yarnpkg.com
-  - PyPI: pypi.org, files.pythonhosted.org
-  - Composer: repo.packagist.org, packagist.org
-  - Cargo: index.crates.io, static.crates.io, and the crates.io index on
-    github.com
-  - RubyGems: rubygems.org, index.rubygems.org
-
-  Code hosts and CDNs (github.com, codeload.github.com, api.github.com,
-  gitlab.com, bitbucket.org) serve git dependencies and Composer archives. They
-  are not registries and are not a private source.
+  host that is neither a public registry nor a public mirror means a private
+  source is in use, even when its configuration is not in the repository.
+  - Public registries:
+    - npm, pnpm, Yarn: registry.npmjs.org, registry.yarnpkg.com
+    - PyPI: pypi.org, files.pythonhosted.org
+    - Composer: repo.packagist.org, packagist.org
+    - Cargo: index.crates.io, static.crates.io, and the crates.io index on
+      github.com
+    - RubyGems: rubygems.org, index.rubygems.org
+  - Public mirrors: see "Private means your organisation can publish there" below.
+  - Code hosts serve git dependencies and Composer archives: github.com,
+    codeload.github.com, api.github.com, bitbucket.org, and gitlab.com for
+    repository and archive URLs. They are not registries and are not a private
+    source. Match the host exactly: a package registry on a code host's domain is
+    a private source (npm.pkg.github.com, or a gitlab.com URL with `/packages/` in
+    its path).
 
 `omni-audit --agent --only registry_config <repository root>` finds, anywhere in
-the repository, the settings that let the public registry win: findings whose
+the repository, the settings that can let the public registry win: findings whose
 `kind` is `extra_index`, `unsafe_index_strategy`, `non_canonical_repository` or
-`multiple_global_sources`. One of them for this ecosystem settles question 2: the
-name is reachable. A clean result settles nothing, because a private source that
-is configured safely is not a finding.
+`multiple_global_sources`. Read the setting a finding points at against the entry
+below: when a public source is among the ones it combines, the name is reachable.
+A clean result settles nothing, because a private source that is configured safely
+is not a finding.
 
 Three things to keep straight:
 
 - **Private means your organisation can publish there.** A company registry or
   proxy is a private source, even when it also serves public packages. The public
-  registry is not, and neither is a public mirror that only repeats it
-  (registry.npmmirror.com, a university PyPI mirror), nor a mapping or default
-  that points at one of them. A host you cannot place is treated as private.
+  registry is not, and neither is a public mirror of it, nor a mapping or default
+  that points at one of them. A public mirror is run by someone else (a cloud
+  provider, a university, a community) for anyone to use, and only repeats the
+  public registry: registry.npmmirror.com, pypi.tuna.tsinghua.edu.cn,
+  mirrors.aliyun.com, mirrors.ustc.edu.cn, gems.ruby-china.com. This holds
+  wherever the host shows up, the lockfile included. In the entries below,
+  "public" covers the public registry and its public mirrors. A host you cannot
+  place is treated as private.
 - **The tool that installs decides.** For question 2, read the settings of the
   package manager the project really uses. Yarn 2 and later ignores `.npmrc`. A
   `requirements.txt` is read by pip unless the project only ever installs with uv.
@@ -77,8 +87,8 @@ Three things to keep straight:
 
 An entry that a package manager does not have is left out.
 
-A dependency you are about to add has no line of its own yet, so nothing pins it.
-Where the pin is written on the dependency (uv, Poetry, Pipenv, Cargo, Bundler),
+Where the pin is written on the dependency (uv, Poetry, Pipenv, Cargo, Bundler), a
+dependency you are about to add has no line of its own yet, so nothing pins it:
 adding it pinned is the fix to offer.
 
 ## Looking a name up on the private source
@@ -112,17 +122,18 @@ name is there.
   settings from the same `.npmrc` files and can also hold them in
   `pnpm-workspace.yaml` (`registry`, `registries`). Print them with
   `npm config get registry` and `npm config get @<scope>:registry`
-  (`pnpm config get ...` for pnpm).
+  (`pnpm config get ...` for pnpm). Unset, the default registry is
+  registry.npmjs.org.
 - **Pinned.** The name's scope is mapped to a private registry
   (`@acme:registry=https://npm.internal.example.com/`). A scope points to exactly
   one registry.
-- **Default or only.** The default `registry` is private, and the name is
-  unscoped or its scope has no mapping of its own. Look it up with
-  `npm view <name> version` (`pnpm view <name> version`).
-- **Public registry can supply it.** The default registry is public and the name
-  is unscoped, or its scope has no mapping, whatever other scopes are mapped. Or
-  the name's scope is mapped to the public registry (registry.npmjs.org,
-  registry.yarnpkg.com).
+- **Default or only.** The default `registry` is private and no scope mapping
+  applies to the name: it is unscoped, or its own scope is not mapped. Look it up
+  with `npm view <name> version` (`pnpm view <name> version`).
+- **Public registry can supply it.** One of two setups. The default registry is
+  public and no scope mapping applies to the name, whatever other scopes are
+  mapped. Or the name's own scope is mapped to the public registry
+  (registry.npmjs.org, registry.yarnpkg.com), whatever the default is.
 - **Fix to offer.** Mapping the name's scope to the private registry in the
   project's `.npmrc`, which also means changing a mapping that points at the
   public registry if the scope is internal. An unscoped internal name cannot be
@@ -171,9 +182,9 @@ collects candidates from every index it is given and installs the best version.
   `pip download --no-deps -d "$(mktemp -d)" <name>`, adding `--index-url <url>`
   when the index is set in a requirements file: pip reads those lines only from a
   file passed with `-r`.
-- **Public registry can supply it.** pypi.org is one of the indexes: a private
-  `--extra-index-url` beside the default index, or a private `--index-url` with
-  pypi.org as the extra one.
+- **Public registry can supply it.** A public index is one of the indexes: a
+  private `--extra-index-url` beside the default index, or a private `--index-url`
+  with a public index as the extra one.
 - **Fix to offer.** One index that serves internal and public packages, as the
   only index; or registering the name on PyPI.
 
@@ -189,17 +200,26 @@ that has it. uv does not read `pip.conf` or `PIP_*` variables.
   `UV_EXTRA_INDEX_URL`, `UV_INDEX_URL`).
 - **Pinned.** `[tool.uv.sources]` has `<name> = { index = "<private>" }`. uv then
   downloads the package from no other index.
-- **Default or only.** A private index has `default = true`, which removes PyPI,
-  and no other index is public.
-- **Tried first.** A private index is defined before PyPI, is not `explicit`, and
-  the strategy is the default: a package the private index has is never taken from
-  PyPI, and a name it does not have falls through to PyPI.
+- **Default or only.** PyPI is removed by an index with `default = true`, every
+  index is private, and at least one is not `explicit`: an unpinned name is looked
+  up only on private indexes.
+- **Tried first.** PyPI is still an index, a private index that is not `explicit`
+  is defined before it, and the strategy is the default: a package the private
+  index has is never taken from PyPI, and a name it does not have falls through to
+  PyPI.
 - **Lookup.** Add the package with `uv add <name>` and read its `source` in
   `uv.lock`.
-- **Public registry can supply it.** PyPI is still an index, and either
-  `index-strategy` (or `UV_INDEX_STRATEGY`) is `unsafe-first-match` or
-  `unsafe-best-match`, or the only private index is `explicit = true` and this
-  package is not pinned to it, so uv looks for it on PyPI.
+- **Public registry can supply it.** PyPI is still an index, and one of these
+  holds: `index-strategy` (or `UV_INDEX_STRATEGY`) is `unsafe-first-match` or
+  `unsafe-best-match`; every private index is `explicit = true` and this package
+  is not pinned, so uv looks for it on PyPI; or PyPI is defined before the private
+  index.
+- When PyPI is removed and every index is `explicit = true`, an unpinned name
+  resolves from no index. The usual shape is a single index with both
+  `default = true` and `explicit = true`: uv treats it as explicit and still
+  removes PyPI. The setup fits none of the labels, so hold the name as for
+  reachable, but say that it cannot be installed until it is pinned, and offer the
+  pin. Do not look it up unpinned: that fails even when the index has it.
 - **Fix to offer.** Pinning the package in `[tool.uv.sources]` and marking the
   index `explicit = true`. `uv add <name> --index <index>=<url>` writes the pin.
 
@@ -229,13 +249,15 @@ Since 2022.3.23, Pipenv maps each package to a single index.
 
 - **Settings.** `[[source]]` entries and the `[pipenv]` section in `Pipfile`.
 - **Pinned.** The package names a private source,
-  `<name> = { version = "*", index = "internal" }`.
+  `<name> = { version = "*", index = "internal" }`, and
+  `install_search_all_sources` is not set.
 - **Default or only.** The package names no `index`, the default source (the first
   `[[source]]` entry) is private, and `install_search_all_sources` is not set. Look
   a name up by installing it and reading its `index` in `Pipfile.lock`.
 - **Public registry can supply it.** The package names no `index` and the first
-  `[[source]]` entry is PyPI. Or `[pipenv]` sets
-  `install_search_all_sources = true`, which makes installs search every source.
+  `[[source]]` entry is public. Or `[pipenv]` sets
+  `install_search_all_sources = true`, which makes installs search every source,
+  whatever the package names.
 - **Fix to offer.** `pipenv install <name> --index=<source>`, and removing
   `install_search_all_sources`.
 
@@ -249,22 +271,39 @@ repository does not contain.
 
 - **Settings.** `repositories` in the root `composer.json`, merged with the global
   `config.json` in `COMPOSER_HOME`. Repositories declared by dependencies are not
-  used.
-- **Default or only.** Packagist is disabled (`{"packagist.org": false}`), so
-  every name comes from the listed repositories.
-- **Tried first.** Packagist is enabled, and a private repository is listed that
-  does not set `"canonical": false` and whose `only` and `exclude` filters do not
-  leave the name out. If that repository does not contain the package, Composer
-  goes on to Packagist.
+  used. A `vcs`, `path`, `package` or `artifact` repository holds single packages,
+  not a registry: in both questions it counts only for a name it holds, and for
+  that name it reads like a private repository in the entries below.
+- **Default or only.** Packagist cannot supply the name: it is disabled
+  (`{"packagist.org": false}`), or it is declared again with an `exclude` that
+  covers the name. The name can only come from the other repositories.
+- **Tried first.** Packagist can supply the name, and a private repository is
+  listed that does not set `"canonical": false` and whose `only` and `exclude`
+  filters do not leave the name out. If that repository does not contain the
+  package, Composer goes on to Packagist.
 - **Lookup.** `composer show -a <vendor>/<name>` shows where the name resolves
   from.
-- **Public registry can supply it.** Packagist is enabled, and the private
-  repository sets `"canonical": false`, or its `only` does not cover the name, or
-  its `exclude` does, so Composer skips it for this name.
-- **Fix to offer.** Removing `"canonical": false`, and claiming the vendor on
-  Packagist, which is what reserves the name there: an `only` on the private
-  repository does not. Disabling Packagist, when the private repository also
-  serves the public packages the project needs.
+- **Public registry can supply it.** Packagist can supply the name, and the
+  private repository does not keep Composer from asking it. That is so when the
+  repository sets `"canonical": false`, and when its filters leave the name out:
+  `only` does not cover it, or `exclude` does.
+- **Fix to offer.** Removing `"canonical": false` where it is set. Then keeping
+  Packagist away from the internal vendor, since an `only` on the private
+  repository does not do that. One of:
+  - declaring Packagist again with an `exclude` for the vendor, which keeps it for
+    public packages and replaces the default entry:
+
+    ```json
+    {
+      "type": "composer",
+      "url": "https://repo.packagist.org",
+      "exclude": ["<vendor>/*"]
+    }
+    ```
+
+  - claiming the vendor on Packagist;
+  - disabling Packagist, when the private repository also serves the public
+    packages the project needs.
 
 ## Cargo
 
@@ -287,12 +326,11 @@ Each dependency is looked up in one registry: the one it names, or crates.io.
 - **Pinned.** The gem is declared inside a `source "<private>" do ... end` block,
   or with `source: "<private>"`. Bundler ignores the global source for it, and does
   not install it if that source lacks it.
-- **Default or only.** The only global source is private and there is no public
-  one. Look a name up by installing it and reading which `remote:` section
-  of `Gemfile.lock` lists it.
-- **Public registry can supply it.** The gem is declared outside every block while
-  the global source is rubygems.org. Or the `Gemfile` has more than one global
-  `source` line, which Bundler deprecates: a gem can then come from any of them.
+- **Default or only.** Every global source is private. Look a name up by
+  installing it and reading which `remote:` section of `Gemfile.lock` lists it.
+- **Public registry can supply it.** The gem is declared outside every block and a
+  global source is public. With more than one global `source` line, which Bundler
+  deprecates, a gem can come from any of them.
 - **Fix to offer.** Moving the gem into the private source's block.
 
 ## Anything else
