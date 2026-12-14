@@ -69,53 +69,91 @@ the finding without changing what gets installed.
 ### Unclaimed names
 
 "Unclaimed" means the name is free on the public registry. Whether that is a
-problem depends on where this project's package manager would fetch it, so read
-the project's registry configuration before deciding. The same name often also has
-a typosquat finding, and sometimes a `rename` with `confidence: high` in `actions`.
-Apply that rename on your own only in the last case below, when the project
-configures no private or secondary source at all: with one in play, the user may
-mean an internal package that happens to sit one edit from a popular one, and
-renaming it would install the public package instead. An `--extra-index-url` counts
-as a private source. The three cases do not overlap; pick the first that matches.
+problem depends on where this project's package manager would fetch it, so work
+that out before deciding. The same name often also has a typosquat finding, and
+sometimes a `rename` with `confidence: high` in `actions`. Apply that rename on
+your own only in the case "no private registry in sight": with a private source in
+play, the user may mean an internal package that happens to sit one edit from a
+popular one, and renaming it would install the public package instead.
 
-- **Routed only to a private registry.** An npm `@scope` mapped to a private
-  registry (not registry.npmjs.org, registry.yarnpkg.com, or another public default)
-  with `@scope:registry=` in the project's `.npmrc` (or `npmScopes` in
-  `.yarnrc.yml`), an npm or Yarn project whose default registry is private
-  (`registry=` in `.npmrc`, or top-level `npmRegistryServer` in `.yarnrc.yml`) for
-  names no scope entry sends back to the public registry, a pip `--index-url` (or uv
-  default index) that points at a private index with no extra index beside it, a
-  Composer repository with `"only"` covering the name, a Cargo dependency with
-  `registry =`, a uv/Poetry source marked explicit for that package, a Gemfile
-  `source ... do` block. The package manager never asks the public registry for it.
-  If the name also has a typosquat suggestion, do not add or rename yet: show the
-  requested name and the suggestion, and ask whether they meant the internal package
-  or the public one. Otherwise **add the dependency as requested.** Then tell the
-  user the name (or scope/vendor) is unclaimed publicly and recommend claiming it
-  there (an npm organization, a Packagist vendor, a placeholder on PyPI), so a
-  future misconfigured machine cannot pull an impostor.
-- **Reachable from the public registry.** The project configures a private or
-  secondary source, but this name can still resolve from the public registry: a
-  Python index added with `--extra-index-url` / `extra-index-url` (pip installs the
-  highest version found on *any* index), an npm scope with no `@scope:registry=`
-  mapping in a project that maps another scope while the default registry stays
-  public, an unscoped npm name in such a project, or a scope mapped back to the
-  public registry in a project whose default registry is private. This is a live
-  dependency-confusion risk: anyone can publish the name publicly with a higher
-  version. **Do not add the line yet.** Explain the risk and offer the fix (a single
-  `--index-url` that serves internal and public packages, a scope mapping, or
-  claiming the name publicly) and let the user choose. If the name also has a
-  typosquat suggestion, ask in the same question whether they meant the requested
-  name or the suggestion, and add nothing until they answer. Do not rename on your
-  own, even when `actions` has one.
-- **No private registry in sight.** The project configures no private or secondary
-  source: no extra index, and no scope mapping, repository, or registry override
-  (`registry=`, `npmRegistryServer`, `index-url` and the like) that points at a
-  private host. Mappings to the public registry do not count. The name is probably
-  wrong. If `actions` has a `rename` with `confidence: high` for it, it is a plain
-  typo: add the suggested name and tell the user you corrected it. Otherwise it is
-  often a hallucination: do not add it; search for the real package, check that name
-  too, and ask the user.
+Two questions, asked in order, put every name in exactly one of three cases.
+[references/routing.md](references/routing.md) has, for each package manager,
+where its settings live, what they mean, and how to look a name up: read it as
+soon as you find or suspect a private source. Both questions are about a name the
+user or the project's files gave you. A name you came up with yourself is not an
+internal package: treat it as the last case.
+
+**Question 1: does the project use a private or secondary source?** That is any
+registry, index or repository besides the ecosystem's public one: a scope mapping,
+a default registry override, an extra index, a private repository. The setting is
+often outside the folder you are editing, so check all of these:
+
+- the manifest, the configuration files beside it, and those in every parent
+  folder up to the repository root;
+- the package manager's own answer where it has one (`npm config get registry`,
+  `pip config list`), which includes user-level files and environment variables;
+- index and registry flags in Dockerfiles, CI workflows and install scripts;
+- the lockfile: a resolved URL on another host means a private source is in use.
+
+Any sign of a private source counts, even one that routes nothing when installing:
+a `publishConfig.registry` in `package.json`, or a mapping in a file this package
+manager ignores. A private source is a host your organisation can publish to,
+including a company proxy that also serves public packages. The public registry
+and a public mirror that only repeats it (registry.npmmirror.com, a university
+PyPI mirror) do not count, and neither does a mapping that points at them. If you
+find no private or secondary source, the case is **no private registry in sight**.
+If you find one, or cannot tell whether a host is private, go on to question 2.
+
+**Question 2: can the public registry supply this name?** Only configuration
+committed with the project counts here, read the way the package manager that
+installs the project reads it.
+
+- The configuration **pins** this name to the private source, as the "Pinned"
+  entry for this package manager in the reference defines: typically the name's
+  scope is mapped there, or the dependency names it. The public registry is never
+  asked for it, so the case is **routed only to a private registry**.
+- The private source is the **default, the only one, or tried first** for this
+  name. The public registry cannot supply a name the private source has, so look
+  the name up with the package manager.
+  - It is there: the case is **routed only to a private registry**.
+  - It is not there: do not add the name. Tell the user it is on neither registry
+    and ask what they meant.
+  - You cannot look it up: do not add the name yet. Say that you could not check
+    the private source, and ask the user to confirm the package exists there. If
+    the name has a typosquat suggestion, ask in the same question whether they
+    meant that instead. Once they confirm, the case is routed.
+- **Anything else**, and anything you cannot tell, is **reachable from the public
+  registry**.
+
+What to do in each case:
+
+- **Routed only to a private registry.** If the name also has a typosquat
+  suggestion, do not add or rename yet: show the requested name and the
+  suggestion, and ask whether they meant the internal package or the public one.
+  Otherwise **add the dependency as requested.** Then tell the user the name (or
+  scope/vendor) is unclaimed publicly and recommend claiming it there (an npm
+  organization, a Packagist vendor, a placeholder on PyPI), so a future
+  misconfigured machine cannot pull an impostor.
+- **Reachable from the public registry.** The public registry is where this name
+  would come from, or one of the places it could come from: pip with
+  `--extra-index-url` installs the best version found on any index, and an
+  unscoped npm name goes to the public default whatever scopes are mapped. This is
+  a live dependency-confusion risk: anyone can publish the name publicly, and this
+  project would install it. **Do not add the line yet.** Explain the risk and
+  offer the fix the reference gives for this package manager (pinning the
+  dependency to the private source, a scope mapping, a single index that serves
+  internal and public packages, or claiming the name publicly) and let the user
+  choose. If the name also has a typosquat suggestion, ask in the same question
+  whether they meant the requested name or the suggestion, and add nothing until
+  they answer. Do not rename on your own, even when `actions` has one.
+- **No private registry in sight.** The name is probably wrong. If `actions` has a
+  `rename` with `confidence: high` for it, it is a plain typo: check the suggested
+  name too, add it, and tell the user you corrected it. Otherwise it is often a
+  hallucination: do not add it; search for the real package, check that name too,
+  and ask the user.
+
+The first two cases assume the name is an internal package. If the user says it is
+not, it is the last case.
 
 ## 3. Install, then check what got locked
 
