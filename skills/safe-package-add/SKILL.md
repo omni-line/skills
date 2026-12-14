@@ -78,21 +78,21 @@ mean an internal package that happens to sit one edit from a popular one, and
 renaming it would install the public package instead. An `--extra-index-url` counts
 as a private source. The three cases do not overlap; pick the first that matches.
 
-- **Routed only to a private registry.** An npm `@scope` mapped with
-  `@scope:registry=` in the project's `.npmrc` (or `npmScopes` in `.yarnrc.yml`), an
-  npm or Yarn project whose default registry is private (`registry=` in `.npmrc`, or
-  top-level `npmRegistryServer` in `.yarnrc.yml`) for names no scope entry sends
-  back to the public registry, a pip `--index-url` (or uv default index) that points
-  at a private index with no extra index beside it, a Composer repository with
-  `"only"` covering the name, a Cargo dependency with `registry =`, a uv/Poetry
-  source marked explicit for that package, a Gemfile `source ... do` block. The
-  package manager never asks the public registry for it. If the name also has a
-  typosquat suggestion, do not add or rename yet: show the requested name and the
-  suggestion, and ask whether they meant the internal package or the public one.
-  Otherwise **add the dependency as requested.** Then tell the user the name (or
-  scope/vendor) is unclaimed publicly and recommend claiming it there (an npm
-  organization, a Packagist vendor, a placeholder on PyPI), so a future
-  misconfigured machine cannot pull an impostor.
+- **Routed only to a private registry.** An npm `@scope` mapped to a private
+  registry (not registry.npmjs.org) with `@scope:registry=` in the project's
+  `.npmrc` (or `npmScopes` in `.yarnrc.yml`), an npm or Yarn project whose default
+  registry is private (`registry=` in `.npmrc`, or top-level `npmRegistryServer` in
+  `.yarnrc.yml`) for names no scope entry sends back to the public registry, a pip
+  `--index-url` (or uv default index) that points at a private index with no extra
+  index beside it, a Composer repository with `"only"` covering the name, a Cargo
+  dependency with `registry =`, a uv/Poetry source marked explicit for that package,
+  a Gemfile `source ... do` block. The package manager never asks the public
+  registry for it. If the name also has a typosquat suggestion, do not add or rename
+  yet: show the requested name and the suggestion, and ask whether they meant the
+  internal package or the public one. Otherwise **add the dependency as requested.**
+  Then tell the user the name (or scope/vendor) is unclaimed publicly and recommend
+  claiming it there (an npm organization, a Packagist vendor, a placeholder on
+  PyPI), so a future misconfigured machine cannot pull an impostor.
 - **Reachable from the public registry.** The project configures a private or
   secondary source, but this name can still resolve from the public registry: a
   Python index added with `--extra-index-url` / `extra-index-url` (pip installs the
