@@ -228,18 +228,29 @@ Read by pip, the same file is reachable.
 
 ## Poetry
 
+For a dependency that names no source, Poetry searches every `primary` source, a
+`supplemental` source only when the primary ones have nothing compatible, and an
+`explicit` source never. A source that sets no priority is `primary`. PyPI is
+searched without being declared, as a primary source, until something disables it:
+from Poetry 1.8, any `primary` source does; in every version, a source with the
+older `priority = "default"` does.
+
 - **Settings.** `[[tool.poetry.source]]` in `pyproject.toml` (`poetry source show`
-  lists them), and `source = "<name>"` on a dependency.
+  lists them), and `source = "<name>"` on a dependency. `poetry --version` prints
+  the version.
 - **Pinned.** The dependency names a private source,
   `<name> = { version = "...", source = "internal" }`. It is then the only source
   Poetry considers for that package.
-- Whether PyPI is searched beside a private `primary` source depends on the
-  declared sources and the Poetry version, so no setup here counts as "default or
-  only".
-- **Public registry can supply it.** The dependency names no source. Poetry then
-  searches every `primary` source, a `supplemental` source only when the primary
-  ones have nothing compatible (so a public package with the same name wins), and
-  an `explicit` source never.
+- **Default or only.** The dependency names no source, the implicit PyPI is
+  disabled by a private source (see above), and no public source is declared as
+  `primary` or `supplemental`. Look a name up with `poetry add --dry-run <name>`,
+  which then resolves only if a private source has it.
+- **Public registry can supply it.** The dependency names no source and PyPI or
+  another public index is still searched for it. One of three setups. No source
+  disables the implicit PyPI: the private sources are all `supplemental` or
+  `explicit`, or Poetry is older than 1.8 and none has `priority = "default"`. Or
+  a public index is declared as `primary` or `supplemental`. Or the answer depends
+  on the Poetry version and you cannot tell which one installs the project.
 - **Fix to offer.** `poetry add <name> --source <source>`, with the source set to
   `priority = "explicit"`.
 
@@ -337,11 +348,14 @@ Cargo then asks that source.
 - **Pinned.** The gem is declared inside a `source "<private>" do ... end` block,
   or with `source: "<private>"`. Bundler ignores the global source for it, and does
   not install it if that source lacks it.
-- **Default or only.** Every global source is private. Look a name up by
-  installing it and reading which `remote:` section of `Gemfile.lock` lists it.
-- **Public registry can supply it.** The gem is declared outside every block and
-  at least one global source is public. One public line is enough: with several
-  global `source` lines, which Bundler deprecates, a gem can come from any of them.
+- **Default or only.** The gem is outside every `source` block, has no `source:`
+  option, and every global source is private. Look a name up by installing it and
+  reading which `remote:` section of `Gemfile.lock` lists it.
+- **Public registry can supply it.** One of two setups. The gem is outside every
+  `source` block, has no `source:` option, and at least one global source is
+  public: one public line is enough, because with several global `source` lines,
+  which Bundler deprecates, a gem can come from any of them. Or the gem's own
+  block or `source:` option names a public source.
 - **Fix to offer.** Moving the gem into the private source's block.
 
 ## Anything else
