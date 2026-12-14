@@ -99,15 +99,16 @@ often outside the folder you are editing, so check all of these:
   is not a registry and does not count.
 
 Any sign of a private source counts, even one that routes nothing when installing:
-a `publishConfig.registry` in `package.json`, or a mapping in a file this package
-manager ignores. A private source is a host your organisation can publish to,
-including a company proxy that also serves public packages. The public registry
-and a public mirror that only repeats it (registry.npmmirror.com, a university
-PyPI mirror) do not count, and neither does a mapping that points at them. A
-source that holds single packages instead of a registry (a git dependency, a
-Composer `vcs` or `path` repository) counts only for the names it holds. If you
-find no private or secondary source, the case is **no private registry in sight**.
-If you find one, or cannot tell whether a host is private, go on to question 2.
+a `publishConfig.registry` in `package.json`, a mapping in a file this package
+manager ignores, or a source the user names in the request. A private source is a
+host your organisation can publish to, including a company proxy that also serves
+public packages. The public registry and a public mirror that only repeats it
+(registry.npmmirror.com, a university PyPI mirror) do not count, and neither does
+a mapping that points at them. A source that holds single packages instead of a
+registry (a git dependency, a Composer `vcs` or `path` repository) counts only for
+the names it holds. If you find no private or secondary source, the case is **no
+private registry in sight**. If you find one, or cannot tell whether a host is
+private, go on to question 2.
 
 **Question 2: can the public registry supply this name?** Only configuration
 committed with the project counts here, read the way the package manager that

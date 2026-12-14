@@ -56,8 +56,8 @@ Three things to keep straight:
   mirrors.aliyun.com, mirrors.ustc.edu.cn, gems.ruby-china.com. This holds
   wherever the host shows up, the lockfile included. In the entries below,
   "public" covers the public registry and its public mirrors. A host you cannot
-  place is treated as private for question 1. For question 2 it is something you
-  cannot tell, so the name is reachable.
+  place is treated as private for question 1. For question 2, see "Reading the
+  entries": if it is a host that can supply the name, the name is reachable.
 - **The tool that installs decides.** For question 2, read the settings of the
   package manager the project really uses. Yarn 2 and later ignores `.npmrc`. A
   `requirements.txt` is read by pip unless the project only ever installs with uv.
@@ -87,6 +87,11 @@ Three things to keep straight:
 - **Fix to offer**: what pins the name.
 
 An entry that a package manager does not have is left out.
+
+Before matching the entries, place every host that can supply the name as private
+or public. If one cannot be placed, stop: no entry applies, and the name is
+reachable. Say which host you could not place, and ask whether the organisation
+can publish there.
 
 Where the pin is written on the dependency (uv, Poetry, Pipenv, Cargo, Bundler), a
 dependency you are about to add has no line of its own yet, so nothing pins it:
@@ -230,21 +235,24 @@ Read by pip, the same file is reachable.
 
 ## Poetry
 
-For a dependency that names no source, Poetry searches every `primary` source, a
-`supplemental` source only when the primary ones have nothing compatible, and an
-`explicit` source never. A source that sets no priority is `primary`. PyPI is
-searched without being declared, as a primary source, until something disables it.
+For a dependency that names no source, Poetry searches in two steps:
 
-Two facts decide the entries for a dependency that names no source:
+1. Together: every `primary` source (a source that sets no priority is `primary`),
+   every source with the older `default` or `secondary` priority, and PyPI when it
+   is implicit and not disabled.
+2. Only when step 1 finds nothing compatible: the `supplemental` sources.
 
-- **Is the implicit PyPI disabled?** Yes, when a source has the older
-  `priority = "default"`, or when a source is `primary` and Poetry is 1.8 or
-  later. Unknown, when it hinges on the version (a source is `primary`, none has
-  `default`) and you cannot tell which Poetry installs the project. No, otherwise.
-- **How is a public index declared?** As `primary` or `default`; only as
-  `supplemental`; or not at all. One declared as `explicit` counts as not at all.
+It never searches an `explicit` source for such a dependency.
 
-The entries:
+PyPI is implicit when it is not declared as a source. Declared, it acts with the
+priority it is given, `explicit` included. Implicit, it is in step 1 unless
+something disables it: a source with `priority = "default"`, or, from Poetry 1.8, a
+`primary` source. If that hinges on the version and you cannot tell which Poetry
+installs the project, count the implicit PyPI as in step 1.
+
+List what is searched for the dependency: the sources in step 1, the implicit PyPI
+if it is in step 1, and the `supplemental` sources. Place each as private or
+public; the implicit PyPI is public. Then read the entries:
 
 - **Settings.** `[[tool.poetry.source]]` in `pyproject.toml` (`poetry source show`
   lists them), and `source = "<name>"` on a dependency. `poetry --version` prints
@@ -252,18 +260,23 @@ The entries:
 - **Pinned.** The dependency names a private source,
   `<name> = { version = "...", source = "internal" }`. It is then the only source
   Poetry considers for that package.
-- **Default or only.** The dependency names no source, the implicit PyPI is
-  disabled (yes), and no public index is declared (not at all).
-- **Tried first.** The dependency names no source, the implicit PyPI is disabled
-  (yes), and a public index is declared only as `supplemental`. Poetry searches it
-  only when the private primary sources have nothing compatible, so it can still
-  supply a version they lack: when the lookup finds the name, recommend the pin
-  below as well.
+- **Default or only.** The dependency names no source, the list is not empty, and
+  everything in it is private.
+- **Tried first.** The dependency names no source, step 1 is not empty and holds
+  only private sources, and a public index is `supplemental`. Poetry searches it
+  only when step 1 has nothing compatible, so it can still supply a version the
+  private sources lack. When the lookup finds the name, add it with
+  `--source <source>` and say so: the pin keeps the public index out for good.
 - **Lookup.** `poetry add --dry-run <name>`. The name is unclaimed publicly, so it
   resolves only if a private source has it.
-- **Public registry can supply it.** The dependency names no source, and either
-  the implicit PyPI is not known to be disabled (the answer above is no or
-  unknown) or a public index is declared as `primary` or `default`.
+- **Public registry can supply it.** The dependency names no source, and one of
+  two setups. Something public is in step 1: a public index declared as `primary`,
+  `default` or `secondary`, or the implicit PyPI. Or step 1 is empty and a public
+  index is `supplemental`.
+- When the list is empty (PyPI is declared `explicit` and so is every other
+  source), a dependency that names no source resolves from nowhere. The setup fits
+  none of the labels: hold the name as for reachable, but say that it cannot be
+  installed until it is pinned, and offer the pin. Do not look it up unpinned.
 - **Fix to offer.** `poetry add <name> --source <source>`, with the source set to
   `priority = "explicit"`.
 
@@ -368,9 +381,9 @@ deprecates, work the same way.
   or with `source: "<private>"`. Bundler ignores the global source for it, and does
   not install it if that source lacks it.
 - **Default or only.** The gem is outside every `source` block, has no `source:`
-  option, and every source in the `Gemfile` is private, wherever it is named. Look
-  a name up by installing it and reading which `remote:` section of `Gemfile.lock`
-  lists it.
+  option, and every source in the `Gemfile` is known to be private, wherever it is
+  named. Look a name up by installing it and reading which `remote:` section of
+  `Gemfile.lock` lists it.
 - **Public registry can supply it.** One of two setups. The gem is outside every
   `source` block, has no `source:` option, and at least one source in the
   `Gemfile` is public, wherever it is named. Or the gem's own block or `source:`
