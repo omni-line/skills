@@ -56,7 +56,8 @@ Three things to keep straight:
   mirrors.aliyun.com, mirrors.ustc.edu.cn, gems.ruby-china.com. This holds
   wherever the host shows up, the lockfile included. In the entries below,
   "public" covers the public registry and its public mirrors. A host you cannot
-  place is treated as private.
+  place is treated as private for question 1. For question 2 it is something you
+  cannot tell, so the name is reachable.
 - **The tool that installs decides.** For question 2, read the settings of the
   package manager the project really uses. Yarn 2 and later ignores `.npmrc`. A
   `requirements.txt` is read by pip unless the project only ever installs with uv.
@@ -89,7 +90,8 @@ An entry that a package manager does not have is left out.
 
 Where the pin is written on the dependency (uv, Poetry, Pipenv, Cargo, Bundler), a
 dependency you are about to add has no line of its own yet, so nothing pins it:
-adding it pinned is the fix to offer.
+adding it pinned is the fix to offer. If the user asked for a source on the new
+line, read the dependency as that line would be written.
 
 ## Looking a name up on the private source
 
@@ -231,9 +233,18 @@ Read by pip, the same file is reachable.
 For a dependency that names no source, Poetry searches every `primary` source, a
 `supplemental` source only when the primary ones have nothing compatible, and an
 `explicit` source never. A source that sets no priority is `primary`. PyPI is
-searched without being declared, as a primary source, until something disables it:
-from Poetry 1.8, any `primary` source does; in every version, a source with the
-older `priority = "default"` does.
+searched without being declared, as a primary source, until something disables it.
+
+Two facts decide the entries for a dependency that names no source:
+
+- **Is the implicit PyPI disabled?** Yes, when a source has the older
+  `priority = "default"`, or when a source is `primary` and Poetry is 1.8 or
+  later. Unknown, when it hinges on the version (a source is `primary`, none has
+  `default`) and you cannot tell which Poetry installs the project. No, otherwise.
+- **How is a public index declared?** As `primary` or `default`; only as
+  `supplemental`; or not at all. One declared as `explicit` counts as not at all.
+
+The entries:
 
 - **Settings.** `[[tool.poetry.source]]` in `pyproject.toml` (`poetry source show`
   lists them), and `source = "<name>"` on a dependency. `poetry --version` prints
@@ -242,15 +253,17 @@ older `priority = "default"` does.
   `<name> = { version = "...", source = "internal" }`. It is then the only source
   Poetry considers for that package.
 - **Default or only.** The dependency names no source, the implicit PyPI is
-  disabled by a private source (see above), and no public source is declared as
-  `primary` or `supplemental`. Look a name up with `poetry add --dry-run <name>`,
-  which then resolves only if a private source has it.
-- **Public registry can supply it.** The dependency names no source and PyPI or
-  another public index is still searched for it. One of three setups. No source
-  disables the implicit PyPI: the private sources are all `supplemental` or
-  `explicit`, or Poetry is older than 1.8 and none has `priority = "default"`. Or
-  a public index is declared as `primary` or `supplemental`. Or the answer depends
-  on the Poetry version and you cannot tell which one installs the project.
+  disabled (yes), and no public index is declared (not at all).
+- **Tried first.** The dependency names no source, the implicit PyPI is disabled
+  (yes), and a public index is declared only as `supplemental`. Poetry searches it
+  only when the private primary sources have nothing compatible, so it can still
+  supply a version they lack: when the lookup finds the name, recommend the pin
+  below as well.
+- **Lookup.** `poetry add --dry-run <name>`. The name is unclaimed publicly, so it
+  resolves only if a private source has it.
+- **Public registry can supply it.** The dependency names no source, and either
+  the implicit PyPI is not known to be disabled (the answer above is no or
+  unknown) or a public index is declared as `primary` or `default`.
 - **Fix to offer.** `poetry add <name> --source <source>`, with the source set to
   `priority = "explicit"`.
 
@@ -344,19 +357,26 @@ Cargo then asks that source.
 
 ## Bundler
 
-- **Settings.** `source` lines and blocks in the `Gemfile`.
+A gem that names no source can come from any source in the `Gemfile`. Bundler
+documents that a source named by a `source` block or a `source:` option is also
+available to gems that name none. Several top-level `source` lines, which Bundler
+deprecates, work the same way.
+
+- **Settings.** Top-level `source` lines, `source` blocks and `source:` options in
+  the `Gemfile`. Collect the hosts of all three.
 - **Pinned.** The gem is declared inside a `source "<private>" do ... end` block,
   or with `source: "<private>"`. Bundler ignores the global source for it, and does
   not install it if that source lacks it.
 - **Default or only.** The gem is outside every `source` block, has no `source:`
-  option, and every global source is private. Look a name up by installing it and
-  reading which `remote:` section of `Gemfile.lock` lists it.
+  option, and every source in the `Gemfile` is private, wherever it is named. Look
+  a name up by installing it and reading which `remote:` section of `Gemfile.lock`
+  lists it.
 - **Public registry can supply it.** One of two setups. The gem is outside every
-  `source` block, has no `source:` option, and at least one global source is
-  public: one public line is enough, because with several global `source` lines,
-  which Bundler deprecates, a gem can come from any of them. Or the gem's own
-  block or `source:` option names a public source.
-- **Fix to offer.** Moving the gem into the private source's block.
+  `source` block, has no `source:` option, and at least one source in the
+  `Gemfile` is public, wherever it is named. Or the gem's own block or `source:`
+  option names a public source.
+- **Fix to offer.** Declaring the gem inside a `source "<private>" do ... end`
+  block, or with `source: "<private>"`.
 
 ## Anything else
 
