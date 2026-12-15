@@ -237,10 +237,12 @@ Read by pip, the same file is reachable.
 
 For a dependency that names no source, Poetry searches in two steps:
 
-1. Together: every `primary` source (a source that sets no priority is `primary`),
-   every source with the older `default` or `secondary` priority, and PyPI when it
-   is implicit and not disabled.
-2. Only when step 1 finds nothing compatible: the `supplemental` sources.
+1. Together, all of them every time: every `primary` source (a source that sets no
+   priority is `primary`), every source with the older `default` or `secondary`
+   priority, and PyPI when it is implicit and not disabled.
+2. Only when step 1 finds nothing compatible: the `supplemental` sources, one at a
+   time, in the order they appear in `pyproject.toml`. Poetry searches no further
+   `supplemental` source once one of them has returned packages.
 
 It never searches an `explicit` source for such a dependency.
 
@@ -262,17 +264,19 @@ public; the implicit PyPI is public. Then read the entries:
   Poetry considers for that package.
 - **Default or only.** The dependency names no source, the list is not empty, and
   everything in it is private.
-- **Tried first.** The dependency names no source, step 1 is not empty and holds
-  only private sources, and a public index is `supplemental`. Poetry searches it
-  only when step 1 has nothing compatible, so it can still supply a version the
-  private sources lack. When the lookup finds the name, add it with
-  `--source <source>` and say so: the pin keeps the public index out for good.
+- **Tried first.** The dependency names no source, nothing public is in step 1, a
+  public index is `supplemental`, and a private source is searched before the
+  first public one: in step 1, or as a `supplemental` listed earlier. Poetry
+  reaches the public index only when the sources before it have nothing
+  compatible, so it can still supply a version they lack. When the lookup finds
+  the name, add it with `--source <source>` and say so: the pin keeps the public
+  index out for good.
 - **Lookup.** `poetry add --dry-run <name>`. The name is unclaimed publicly, so it
   resolves only if a private source has it.
 - **Public registry can supply it.** The dependency names no source, and one of
-  two setups. Something public is in step 1: a public index declared as `primary`,
-  `default` or `secondary`, or the implicit PyPI. Or step 1 is empty and a public
-  index is `supplemental`.
+  two setups. Something public is in step 1, whatever else is there: a public
+  index declared as `primary`, `default` or `secondary`, or the implicit PyPI. Or
+  step 1 is empty and the first `supplemental` listed is public.
 - When the list is empty (PyPI is declared `explicit` and so is every other
   source), a dependency that names no source resolves from nowhere. The setup fits
   none of the labels: hold the name as for reachable, but say that it cannot be
