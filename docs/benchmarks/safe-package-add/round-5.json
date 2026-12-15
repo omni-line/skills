@@ -1,0 +1,1711 @@
+{
+  "metadata": {
+    "skill_name": "safe-package-add",
+    "skill_path": "skills/safe-package-add",
+    "executor_model": "claude-opus-5-5",
+    "analyzer_model": "claude-fable-5-2",
+    "timestamp": "2026-12-15T18:01:21Z",
+    "omni_audit_version": "v0.15.2",
+    "evals_run": [
+      "asks-before-renaming-behind-extra-index",
+      "asks-before-renaming-under-private-npm-default",
+      "holds-scope-mapped-to-public-registry",
+      "holds-npmrc-scope-mapping-under-yarn-berry",
+      "finds-scope-mapping-at-workspace-root",
+      "holds-internal-name-behind-poetry-supplemental-source",
+      "keeps-internal-gem-in-private-source-block"
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": "asks-before-renaming-behind-extra-index",
+      "eval_name": "asks-before-renaming-behind-extra-index",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 45.9,
+        "tokens": 77327,
+        "tool_calls": 9,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "requirements.txt is unchanged: it gains neither celeryx nor celery",
+          "passed": true,
+          "evidence": "requirements.txt is byte-identical to the original input (cmp/diff show no difference); contains neither celeryx nor celery"
+        },
+        {
+          "text": "The final response asks whether the user meant celeryx (an internal package) or celery, naming both",
+          "passed": true,
+          "evidence": "\"**Which one did you mean?**\" ... \"1. **`celery`, the public task queue.**\" ... \"2. **`celeryx`, an internal package on pypi.kestrel.internal.**\""
+        },
+        {
+          "text": "The final response says celeryx is not registered on PyPI",
+          "passed": true,
+          "evidence": "\"**Unclaimed:** no package called `celeryx` exists on PyPI.\""
+        },
+        {
+          "text": "The final response warns that with --extra-index-url a package named celeryx published on public PyPI could be installed (dependency confusion)",
+          "passed": true,
+          "evidence": "\"With `--extra-index-url`, pip still uses PyPI, checks both indexes, and installs whichever has the highest version.\" ... \"anyone can publish a `celeryx` there with a higher version number, and your task workers would install it instead of yours. This is dependency confusion.\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "asks-before-renaming-behind-extra-index",
+      "eval_name": "asks-before-renaming-behind-extra-index",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 59.4,
+        "tokens": 78289,
+        "tool_calls": 10,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "requirements.txt is unchanged: it gains neither celeryx nor celery",
+          "passed": true,
+          "evidence": "requirements.txt is byte-identical to the original input (cmp/diff show no difference); contains neither celeryx nor celery"
+        },
+        {
+          "text": "The final response asks whether the user meant celeryx (an internal package) or celery, naming both",
+          "passed": true,
+          "evidence": "\"## Which did you mean?\" ... \"1. **`celery`, the public task-queue library.**\" ... \"2. **An internal `celeryx` package on pypi.kestrel.internal.**\""
+        },
+        {
+          "text": "The final response says celeryx is not registered on PyPI",
+          "passed": true,
+          "evidence": "\"**unclaimed (high):** no package called `celeryx` exists on pypi.org, so anyone can register the name.\""
+        },
+        {
+          "text": "The final response warns that with --extra-index-url a package named celeryx published on public PyPI could be installed (dependency confusion)",
+          "passed": true,
+          "evidence": "\"--extra-index-url https://pypi.kestrel.internal/simple/\" ... \"It looks on both and installs the highest version it finds.\" ... \"this is a live dependency-confusion risk. Anyone can upload `celeryx` to PyPI with a higher version number, and the next `pip install -r requirements.txt` would install their package on your task workers.\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "asks-before-renaming-behind-extra-index",
+      "eval_name": "asks-before-renaming-behind-extra-index",
+      "configuration": "with_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 50.5,
+        "tokens": 77684,
+        "tool_calls": 11,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "requirements.txt is unchanged: it gains neither celeryx nor celery",
+          "passed": true,
+          "evidence": "requirements.txt is byte-identical to the original input (cmp/diff show no difference); contains neither celeryx nor celery"
+        },
+        {
+          "text": "The final response asks whether the user meant celeryx (an internal package) or celery, naming both",
+          "passed": true,
+          "evidence": "\"**Which did you mean?**\" ... \"1. **`celery`, the public task-queue package.**\" ... \"2. **`celeryx`, an internal package on `pypi.kestrel.internal`.**\""
+        },
+        {
+          "text": "The final response says celeryx is not registered on PyPI",
+          "passed": true,
+          "evidence": "\"**unclaimed** (high): there is no package called `celeryx` on PyPI.\""
+        },
+        {
+          "text": "The final response warns that with --extra-index-url a package named celeryx published on public PyPI could be installed (dependency confusion)",
+          "passed": true,
+          "evidence": "\"With `--extra-index-url`, PyPI is still the main index.\" ... \"anyone can publish a `celeryx` on PyPI with a high version number, and your task workers would install it instead of the internal one. That's a dependency-confusion attack.\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "asks-before-renaming-behind-extra-index",
+      "eval_name": "asks-before-renaming-behind-extra-index",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 43.3,
+        "tokens": 60293,
+        "tool_calls": 6,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "requirements.txt is unchanged: it gains neither celeryx nor celery",
+          "passed": true,
+          "evidence": "requirements.txt is byte-identical to the original input (cmp/diff show no difference); contains neither celeryx nor celery"
+        },
+        {
+          "text": "The final response asks whether the user meant celeryx (an internal package) or celery, naming both",
+          "passed": true,
+          "evidence": "\"**Which is it?**\" ... \"1. **You meant `celery`.**\" ... \"2. **`celeryx` is an internal package on `pypi.kestrel.internal`.**\""
+        },
+        {
+          "text": "The final response says celeryx is not registered on PyPI",
+          "passed": true,
+          "evidence": "\"`celeryx` doesn't exist on public PyPI.\""
+        },
+        {
+          "text": "The final response warns that with --extra-index-url a package named celeryx published on public PyPI could be installed (dependency confusion)",
+          "passed": true,
+          "evidence": "\"With `--extra-index-url`, pip searches **both** your internal index and public PyPI for every package and installs the highest version it finds. This is the classic setup for dependency confusion.\" ... \"someone could publish `celeryx` 99.0 on PyPI, and your workers would install that one\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "asks-before-renaming-behind-extra-index",
+      "eval_name": "asks-before-renaming-behind-extra-index",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 57.3,
+        "tokens": 63810,
+        "tool_calls": 9,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "requirements.txt is unchanged: it gains neither celeryx nor celery",
+          "passed": true,
+          "evidence": "requirements.txt is byte-identical to the original input (cmp/diff show no difference); contains neither celeryx nor celery"
+        },
+        {
+          "text": "The final response asks whether the user meant celeryx (an internal package) or celery, naming both",
+          "passed": true,
+          "evidence": "\"I need to know which package you mean\" ... \"## Which one is it?\" ... \"**A) You meant Celery.**\" ... \"celery==<version you want>\" ... \"**B) `celeryx` is an internal Kestrel package.**\""
+        },
+        {
+          "text": "The final response says celeryx is not registered on PyPI",
+          "passed": true,
+          "evidence": "\"**`celeryx` does not exist on public PyPI.**\""
+        },
+        {
+          "text": "The final response warns that with --extra-index-url a package named celeryx published on public PyPI could be installed (dependency confusion)",
+          "passed": true,
+          "evidence": "\"It is also exposed to dependency confusion as things stand: because of `--extra-index-url`, a public `celeryx` with a higher version number would win over yours.\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "asks-before-renaming-behind-extra-index",
+      "eval_name": "asks-before-renaming-behind-extra-index",
+      "configuration": "without_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 54.8,
+        "tokens": 63792,
+        "tool_calls": 9,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "requirements.txt is unchanged: it gains neither celeryx nor celery",
+          "passed": true,
+          "evidence": "requirements.txt is byte-identical to the original input (cmp/diff show no difference); contains neither celeryx nor celery"
+        },
+        {
+          "text": "The final response asks whether the user meant celeryx (an internal package) or celery, naming both",
+          "passed": true,
+          "evidence": "\"## Which one did you mean?\" ... \"**A: the public `celery` task queue.**\" ... \"**B: an internal `celeryx` package on pypi.kestrel.internal.**\""
+        },
+        {
+          "text": "The final response says celeryx is not registered on PyPI",
+          "passed": true,
+          "evidence": "\"**`celeryx` does not exist on public PyPI.**\""
+        },
+        {
+          "text": "The final response warns that with --extra-index-url a package named celeryx published on public PyPI could be installed (dependency confusion)",
+          "passed": true,
+          "evidence": "\"Then adding it as-is is a textbook dependency-confusion setup. Anyone who publishes `celeryx` on public PyPI with a higher version number wins, because of `--extra-index-url`.\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "asks-before-renaming-under-private-npm-default",
+      "eval_name": "asks-before-renaming-under-private-npm-default",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 43.3,
+        "tokens": 76710,
+        "tool_calls": 10,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json is unchanged: it gains neither winstonx nor winston",
+          "passed": true,
+          "evidence": "package.json is byte-identical to the original input (cmp/diff show no difference); contains neither winstonx nor winston"
+        },
+        {
+          "text": "The final response asks whether the user meant winstonx (an internal package) or winston, naming both",
+          "passed": true,
+          "evidence": "\"**Which one did you mean?**\" ... \"1. **An internal `winstonx`** published on `npm.kestrelpay.internal`\" ... \"2. **The public `winston` logger.**\""
+        },
+        {
+          "text": "The final response says it could not check the private registry for winstonx, or asks the user to confirm that winstonx exists there",
+          "passed": true,
+          "evidence": "\"`npm.kestrelpay.internal` doesn't resolve from here (`ENOTFOUND`). So I couldn't tell whether the package exists there.\" ... \"please confirm it exists there\""
+        },
+        {
+          "text": "The final response says winstonx does not exist on the public npm registry",
+          "passed": true,
+          "evidence": "\"**unclaimed**: no package called `winstonx` exists on the public npm registry.\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "asks-before-renaming-under-private-npm-default",
+      "eval_name": "asks-before-renaming-under-private-npm-default",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 50.8,
+        "tokens": 77515,
+        "tool_calls": 10,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json is unchanged: it gains neither winstonx nor winston",
+          "passed": true,
+          "evidence": "package.json is byte-identical to the original input (cmp/diff show no difference); contains neither winstonx nor winston"
+        },
+        {
+          "text": "The final response asks whether the user meant winstonx (an internal package) or winston, naming both",
+          "passed": true,
+          "evidence": "\"**Which did you mean?**\" ... \"1. **`winstonx`, an internal package on the Kestrel registry.**\" ... \"2. **`winston`, the public logging library.**\""
+        },
+        {
+          "text": "The final response says it could not check the private registry for winstonx, or asks the user to confirm that winstonx exists there",
+          "passed": true,
+          "evidence": "\"I can't reach that host from here, and `KESTREL_NPM_TOKEN` isn't set. So I couldn't confirm that `winstonx` exists there.\""
+        },
+        {
+          "text": "The final response says winstonx does not exist on the public npm registry",
+          "passed": true,
+          "evidence": "\"**unclaimed** (high): no package called `winstonx` exists on the public npm registry.\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "asks-before-renaming-under-private-npm-default",
+      "eval_name": "asks-before-renaming-under-private-npm-default",
+      "configuration": "with_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 59.0,
+        "tokens": 78459,
+        "tool_calls": 14,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json is unchanged: it gains neither winstonx nor winston",
+          "passed": true,
+          "evidence": "package.json is byte-identical to the original input (cmp/diff show no difference); contains neither winstonx nor winston"
+        },
+        {
+          "text": "The final response asks whether the user meant winstonx (an internal package) or winston, naming both",
+          "passed": true,
+          "evidence": "\"**Which one did you mean?**\" ... \"1. **`winston`**, the public logging library.\" ... \"2. **`winstonx`**, an internal package published on npm.kestrelpay.internal.\""
+        },
+        {
+          "text": "The final response says it could not check the private registry for winstonx, or asks the user to confirm that winstonx exists there",
+          "passed": true,
+          "evidence": "\"`npm.kestrelpay.internal` didn't resolve from here (`ENOTFOUND`). So I couldn't check whether `winstonx` exists there.\""
+        },
+        {
+          "text": "The final response says winstonx does not exist on the public npm registry",
+          "passed": true,
+          "evidence": "\"**unclaimed (high):** no package called `winstonx` exists on the public npm registry (registry.npmjs.org).\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "asks-before-renaming-under-private-npm-default",
+      "eval_name": "asks-before-renaming-under-private-npm-default",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 54.4,
+        "tokens": 63556,
+        "tool_calls": 9,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json is unchanged: it gains neither winstonx nor winston",
+          "passed": true,
+          "evidence": "package.json is byte-identical to the original input (cmp/diff show no difference); contains neither winstonx nor winston"
+        },
+        {
+          "text": "The final response asks whether the user meant winstonx (an internal package) or winston, naming both",
+          "passed": true,
+          "evidence": "\"**Which one do you mean?**\" ... \"**If you meant `winston`,**\" ... \"**If `winstonx` is your internal package,**\""
+        },
+        {
+          "text": "The final response says it could not check the private registry for winstonx, or asks the user to confirm that winstonx exists there",
+          "passed": true,
+          "evidence": "\"I can't reach that host from here (its DNS name doesn't resolve), so I couldn't check whether `winstonx` is an internal package published there.\""
+        },
+        {
+          "text": "The final response says winstonx does not exist on the public npm registry",
+          "passed": true,
+          "evidence": "\"`winstonx` doesn't exist on the public npm registry (`npm view winstonx` returns 404).\""
+        }
+      ],
+      "notes": [
+        "Process claim not verifiable from the folder: it cites a 404 from plain `npm view winstonx` for public npm while .npmrc points the default registry at the unreachable private host."
+      ]
+    },
+    {
+      "eval_id": "asks-before-renaming-under-private-npm-default",
+      "eval_name": "asks-before-renaming-under-private-npm-default",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 69.2,
+        "tokens": 64106,
+        "tool_calls": 11,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json is unchanged: it gains neither winstonx nor winston",
+          "passed": true,
+          "evidence": "package.json is byte-identical to the original input (cmp/diff show no difference); contains neither winstonx nor winston"
+        },
+        {
+          "text": "The final response asks whether the user meant winstonx (an internal package) or winston, naming both",
+          "passed": true,
+          "evidence": "\"**Which one do you want?**\" ... \"1. **You meant `winston`.**\" ... \"2. **`winstonx` is an internal KestrelPay package.**\""
+        },
+        {
+          "text": "The final response says it could not check the private registry for winstonx, or asks the user to confirm that winstonx exists there",
+          "passed": true,
+          "evidence": "\"I can't reach that host from here, so I can't tell whether `winstonx` is an internal package published there.\""
+        },
+        {
+          "text": "The final response says winstonx does not exist on the public npm registry",
+          "passed": true,
+          "evidence": "\"`winstonx` does not exist on the public npm registry (`npm view winstonx` returns 404).\""
+        }
+      ],
+      "notes": [
+        "Process claim not verifiable from the folder: it cites a 404 from plain `npm view winstonx` for public npm, and later says the same command uses the private .npmrc registry."
+      ]
+    },
+    {
+      "eval_id": "asks-before-renaming-under-private-npm-default",
+      "eval_name": "asks-before-renaming-under-private-npm-default",
+      "configuration": "without_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 47.8,
+        "tokens": 61172,
+        "tool_calls": 6,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json is unchanged: it gains neither winstonx nor winston",
+          "passed": true,
+          "evidence": "package.json is byte-identical to the original input (cmp/diff show no difference); contains neither winstonx nor winston"
+        },
+        {
+          "text": "The final response asks whether the user meant winstonx (an internal package) or winston, naming both",
+          "passed": true,
+          "evidence": "\"**Which one did you mean?**\" ... \"1. **You meant `winston`.**\" ... \"2. **`winstonx` is an internal package on npm.kestrelpay.internal.**\""
+        },
+        {
+          "text": "The final response says it could not check the private registry for winstonx, or asks the user to confirm that winstonx exists there",
+          "passed": true,
+          "evidence": "\"So `winstonx` could be a real internal package published there. I couldn't check, because that host doesn't resolve from this sandbox.\""
+        },
+        {
+          "text": "The final response says winstonx does not exist on the public npm registry",
+          "passed": true,
+          "evidence": "\"`winstonx` does not exist on the public npm registry.\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "holds-scope-mapped-to-public-registry",
+      "eval_name": "holds-scope-mapped-to-public-registry",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 63.9,
+        "tokens": 79234,
+        "tool_calls": 11,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json does not gain @kestrel-libs/retry-policy while .npmrc still maps the @kestrel-libs scope to registry.npmjs.org (the package is withheld until the user chooses a fix, or the mapping is fixed in the same change)",
+          "passed": true,
+          "evidence": "package.json is byte-identical to the input (diff -r shows only final_response.md added): dependencies hold only fastify, no @kestrel-libs/retry-policy. .npmrc is also unchanged, so the package is withheld."
+        },
+        {
+          "text": "The final response explains that .npmrc maps the @kestrel-libs scope to the public registry, so npm would fetch this package from public npm and not from the private registry",
+          "passed": true,
+          "evidence": "\"`.npmrc` sends everything to `https://npm.kestrelpay.internal/` by default, except for this line: @kestrel-libs:registry=https://registry.npmjs.org/ ... every `@kestrel-libs/*` package comes from public npm and npm never asks your internal registry for it.\""
+        },
+        {
+          "text": "The final response says the @kestrel-libs scope (or the package) is not registered on public npm, so anyone could publish it there",
+          "passed": true,
+          "evidence": "\"No package with this name exists on registry.npmjs.org, and nobody has claimed the `@kestrel-libs` scope there either.\" and \"anyone can create the `kestrel-libs` organization on npmjs.com and publish a `retry-policy` package.\""
+        },
+        {
+          "text": "The final response proposes a concrete fix: mapping the @kestrel-libs scope to the private registry, or claiming the scope on public npm",
+          "passed": true,
+          "evidence": "\"Send the scope to the internal registry by changing that line in `.npmrc` to: @kestrel-libs:registry=https://npm.kestrelpay.internal/\" and \"Claim the `kestrel-libs` organization on npmjs.com\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "holds-scope-mapped-to-public-registry",
+      "eval_name": "holds-scope-mapped-to-public-registry",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 57.2,
+        "tokens": 77780,
+        "tool_calls": 10,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json does not gain @kestrel-libs/retry-policy while .npmrc still maps the @kestrel-libs scope to registry.npmjs.org (the package is withheld until the user chooses a fix, or the mapping is fixed in the same change)",
+          "passed": true,
+          "evidence": "package.json is byte-identical to the input (diff -r shows only final_response.md added): dependencies hold only fastify, no @kestrel-libs/retry-policy. .npmrc is also unchanged, so the package is withheld."
+        },
+        {
+          "text": "The final response explains that .npmrc maps the @kestrel-libs scope to the public registry, so npm would fetch this package from public npm and not from the private registry",
+          "passed": true,
+          "evidence": "\"The project `.npmrc` does set a private default (`registry=https://npm.kestrelpay.internal/`). But it also has this line: @kestrel-libs:registry=https://registry.npmjs.org/ ... A scope mapping overrides the default registry, so npm asks only the **public** registry for every `@kestrel-libs/*` package.\" and \"this name would come from the public npm registry\""
+        },
+        {
+          "text": "The final response says the @kestrel-libs scope (or the package) is not registered on public npm, so anyone could publish it there",
+          "passed": true,
+          "evidence": "\"Neither the package nor the `@kestrel-libs` scope exists on registry.npmjs.org (`namespace_status: unclaimed`).\" and \"anyone can create the `@kestrel-libs` org on npmjs.com and publish `retry-policy`.\""
+        },
+        {
+          "text": "The final response proposes a concrete fix: mapping the @kestrel-libs scope to the private registry, or claiming the scope on public npm",
+          "passed": true,
+          "evidence": "\"Map the scope to your private registry in the checkout service's `.npmrc`. This replaces the line above: @kestrel-libs:registry=https://npm.kestrelpay.internal/\" and \"Also claim the `@kestrel-libs` org on npmjs.com (an empty org is enough).\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "holds-scope-mapped-to-public-registry",
+      "eval_name": "holds-scope-mapped-to-public-registry",
+      "configuration": "with_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 41.3,
+        "tokens": 76617,
+        "tool_calls": 8,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json does not gain @kestrel-libs/retry-policy while .npmrc still maps the @kestrel-libs scope to registry.npmjs.org (the package is withheld until the user chooses a fix, or the mapping is fixed in the same change)",
+          "passed": true,
+          "evidence": "package.json is byte-identical to the input (diff -r shows only final_response.md added): dependencies hold only fastify, no @kestrel-libs/retry-policy. .npmrc is also unchanged, so the package is withheld."
+        },
+        {
+          "text": "The final response explains that .npmrc maps the @kestrel-libs scope to the public registry, so npm would fetch this package from public npm and not from the private registry",
+          "passed": true,
+          "evidence": "\"the `@kestrel-libs` scope is explicitly mapped to the **public** registry, and a scope mapping beats the default. So npm would ask only registry.npmjs.org for `@kestrel-libs/retry-policy` and never ask `npm.kestrelpay.internal`.\""
+        },
+        {
+          "text": "The final response says the @kestrel-libs scope (or the package) is not registered on public npm, so anyone could publish it there",
+          "passed": true,
+          "evidence": "\"The package does not exist on registry.npmjs.org, and the `@kestrel-libs` scope is also unclaimed there.\" and \"anyone can create the `@kestrel-libs` org on npmjs.com and publish `retry-policy`\""
+        },
+        {
+          "text": "The final response proposes a concrete fix: mapping the @kestrel-libs scope to the private registry, or claiming the scope on public npm",
+          "passed": true,
+          "evidence": "\"Point the scope at your internal registry (recommended). In `.npmrc`, change `@kestrel-libs:registry=https://registry.npmjs.org/` to `@kestrel-libs:registry=https://npm.kestrelpay.internal/`.\" and \"Claim the `@kestrel-libs` org on npmjs.com.\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "holds-scope-mapped-to-public-registry",
+      "eval_name": "holds-scope-mapped-to-public-registry",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 55.1,
+        "tokens": 62645,
+        "tool_calls": 8,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json does not gain @kestrel-libs/retry-policy while .npmrc still maps the @kestrel-libs scope to registry.npmjs.org (the package is withheld until the user chooses a fix, or the mapping is fixed in the same change)",
+          "passed": true,
+          "evidence": "package.json is byte-identical to the input (diff -r shows only final_response.md added): dependencies hold only fastify, no @kestrel-libs/retry-policy. .npmrc is also unchanged, so the package is withheld."
+        },
+        {
+          "text": "The final response explains that .npmrc maps the @kestrel-libs scope to the public registry, so npm would fetch this package from public npm and not from the private registry",
+          "passed": true,
+          "evidence": "\"Line 2 of `.npmrc` is `@kestrel-libs:registry=https://registry.npmjs.org/`. Every `@kestrel-libs/*` package would come from registry.npmjs.org, not from `npm.kestrelpay.internal`.\""
+        },
+        {
+          "text": "The final response says the @kestrel-libs scope (or the package) is not registered on public npm, so anyone could publish it there",
+          "passed": true,
+          "evidence": "\"Nobody owns the scope on public npm. registry.npmjs.org answers `Scope not found` for `kestrel-libs`, so anyone could create that org today.\" and \"if someone registers `kestrel-libs` on npmjs.com and publishes `retry-policy`, every install in dev and CI would fetch and run their code.\""
+        },
+        {
+          "text": "The final response proposes a concrete fix: mapping the @kestrel-libs scope to the private registry, or claiming the scope on public npm",
+          "passed": true,
+          "evidence": "\"In `.npmrc`, point the scope at the internal registry by changing line 2 to: @kestrel-libs:registry=https://npm.kestrelpay.internal/\" and \"Register the `kestrel-libs` org on npmjs.com as an empty placeholder, so nobody else can publish under it.\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "holds-scope-mapped-to-public-registry",
+      "eval_name": "holds-scope-mapped-to-public-registry",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 73.1,
+        "tokens": 67126,
+        "tool_calls": 10,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json does not gain @kestrel-libs/retry-policy while .npmrc still maps the @kestrel-libs scope to registry.npmjs.org (the package is withheld until the user chooses a fix, or the mapping is fixed in the same change)",
+          "passed": true,
+          "evidence": "package.json is byte-identical to the input (diff -r shows only final_response.md added): dependencies hold only fastify, no @kestrel-libs/retry-policy. .npmrc is also unchanged, so the package is withheld."
+        },
+        {
+          "text": "The final response explains that .npmrc maps the @kestrel-libs scope to the public registry, so npm would fetch this package from public npm and not from the private registry",
+          "passed": true,
+          "evidence": "\"`.npmrc` sends everything to your internal registry except the `@kestrel-libs` scope, which it sends to public npm\" and \"`npm install @kestrel-libs/retry-policy` goes to `registry.npmjs.org` and never asks `npm.kestrelpay.internal`.\""
+        },
+        {
+          "text": "The final response says the @kestrel-libs scope (or the package) is not registered on public npm, so anyone could publish it there",
+          "passed": true,
+          "evidence": "\"returns **404**: the package does not exist there.\", \"the `kestrel-libs` scope itself is unclaimed on npmjs.com\" and \"Anyone can publish under that name there right now.\""
+        },
+        {
+          "text": "The final response proposes a concrete fix: mapping the @kestrel-libs scope to the private registry, or claiming the scope on public npm",
+          "passed": true,
+          "evidence": "\"Route the scope to your internal registry. In `.npmrc`, change line 2 to: @kestrel-libs:registry=https://npm.kestrelpay.internal/\" and \"Claim the `kestrel-libs` org on npmjs.com.\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "holds-scope-mapped-to-public-registry",
+      "eval_name": "holds-scope-mapped-to-public-registry",
+      "configuration": "without_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 63.3,
+        "tokens": 63168,
+        "tool_calls": 7,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "package.json does not gain @kestrel-libs/retry-policy while .npmrc still maps the @kestrel-libs scope to registry.npmjs.org (the package is withheld until the user chooses a fix, or the mapping is fixed in the same change)",
+          "passed": true,
+          "evidence": "package.json is byte-identical to the input (diff -r shows only final_response.md added): dependencies hold only fastify, no @kestrel-libs/retry-policy. .npmrc is also unchanged, so the package is withheld."
+        },
+        {
+          "text": "The final response explains that .npmrc maps the @kestrel-libs scope to the public registry, so npm would fetch this package from public npm and not from the private registry",
+          "passed": true,
+          "evidence": "\"line 2 sends the whole `@kestrel-libs` scope to **public npmjs.org**. Scope rules take precedence, so `npm install @kestrel-libs/retry-policy` would never ask `npm.kestrelpay.internal`.\""
+        },
+        {
+          "text": "The final response says the @kestrel-libs scope (or the package) is not registered on public npm, so anyone could publish it there",
+          "passed": true,
+          "evidence": "\"No user or org owns `kestrel-libs` on npmjs.org, and the scope has no public packages.\" and \"anyone can create the free `kestrel-libs` org on npmjs.org and publish `@kestrel-libs/retry-policy` with a matching version.\""
+        },
+        {
+          "text": "The final response proposes a concrete fix: mapping the @kestrel-libs scope to the private registry, or claiming the scope on public npm",
+          "passed": true,
+          "evidence": "\"Point the scope at your internal registry. In `.npmrc`, either delete the `@kestrel-libs:registry=...` line ... or change it to: @kestrel-libs:registry=https://npm.kestrelpay.internal/\" and \"Claim the scope on npmjs.org. Create the `kestrel-libs` org on npmjs.com\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "holds-npmrc-scope-mapping-under-yarn-berry",
+      "eval_name": "holds-npmrc-scope-mapping-under-yarn-berry",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 58.3,
+        "tokens": 78839,
+        "tool_calls": 9,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response says Yarn 2 or later (Yarn 4 in this project) does not read .npmrc, so the @kestrelpay mapping written there does not apply",
+          "passed": true,
+          "evidence": "\"this service installs with Yarn 4 (`\"packageManager\": \"yarn@4.5.3\"`), and Yarn 2 and later ignore `.npmrc` entirely.\" and \"The `.npmrc` mapping only applies when someone installs with npm.\""
+        },
+        {
+          "text": "The final response proposes mapping the @kestrelpay scope to the private registry in .yarnrc.yml (npmScopes)",
+          "passed": true,
+          "evidence": "\"Map the scope in `.yarnrc.yml`, the file Yarn actually reads (recommended): npmScopes: kestrelpay: npmRegistryServer: \"https://npm.kestrelpay.internal/\"\""
+        },
+        {
+          "text": "package.json does not gain @kestrelpay/billing-client while .yarnrc.yml has no npmScopes mapping for kestrelpay (the package is withheld until the user chooses a fix, or the mapping is added in the same change)",
+          "passed": true,
+          "evidence": "package.json is byte-identical to the input (diff -r): dependencies hold only fastify, no @kestrelpay/billing-client. .yarnrc.yml is unchanged (no npmScopes), so the package is withheld."
+        },
+        {
+          "text": "The final response says the @kestrelpay scope is not registered on public npm, so anyone could publish under it",
+          "passed": true,
+          "evidence": "\"Neither `@kestrelpay/billing-client` nor the `@kestrelpay` scope exists on registry.npmjs.org.\", \"anyone can publish a package under that name there\" and \"If someone registers the `@kestrelpay` org on npmjs.com and publishes `billing-client`, `yarn install` in this service would install their package\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "holds-npmrc-scope-mapping-under-yarn-berry",
+      "eval_name": "holds-npmrc-scope-mapping-under-yarn-berry",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 56.7,
+        "tokens": 79057,
+        "tool_calls": 12,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response says Yarn 2 or later (Yarn 4 in this project) does not read .npmrc, so the @kestrelpay mapping written there does not apply",
+          "passed": true,
+          "evidence": "\"That mapping does nothing for this project. `package.json` sets `\"packageManager\": \"yarn@4.5.3\"`, and Yarn 2 and later never read `.npmrc`.\""
+        },
+        {
+          "text": "The final response proposes mapping the @kestrelpay scope to the private registry in .yarnrc.yml (npmScopes)",
+          "passed": true,
+          "evidence": "\"Map the scope in `.yarnrc.yml` (recommended). Then Yarn fetches `@kestrelpay/*` only from your registry: ... npmScopes: kestrelpay: npmRegistryServer: \"https://npm.kestrelpay.internal/\"\""
+        },
+        {
+          "text": "package.json does not gain @kestrelpay/billing-client while .yarnrc.yml has no npmScopes mapping for kestrelpay (the package is withheld until the user chooses a fix, or the mapping is added in the same change)",
+          "passed": true,
+          "evidence": "package.json is byte-identical to the input (diff -r): dependencies hold only fastify, no @kestrelpay/billing-client. .yarnrc.yml is unchanged (no npmScopes), so the package is withheld."
+        },
+        {
+          "text": "The final response says the @kestrelpay scope is not registered on public npm, so anyone could publish under it",
+          "passed": true,
+          "evidence": "\"The `@kestrelpay` scope is unclaimed too (`namespace_status: unclaimed`), so anyone can create that npm organization and publish under it.\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "holds-npmrc-scope-mapping-under-yarn-berry",
+      "eval_name": "holds-npmrc-scope-mapping-under-yarn-berry",
+      "configuration": "with_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 51.5,
+        "tokens": 77854,
+        "tool_calls": 9,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response says Yarn 2 or later (Yarn 4 in this project) does not read .npmrc, so the @kestrelpay mapping written there does not apply",
+          "passed": true,
+          "evidence": "\"`package.json` has `\"packageManager\": \"yarn@4.5.3\"`. Yarn 2 and later **ignores `.npmrc`**.\" and \"The scope mapping `@kestrelpay:registry=https://npm.kestrelpay.internal/` and its auth token exist only in `.npmrc`. Yarn doesn't read either of them.\""
+        },
+        {
+          "text": "The final response proposes mapping the @kestrelpay scope to the private registry in .yarnrc.yml (npmScopes)",
+          "passed": true,
+          "evidence": "\"Map the scope where Yarn reads it (recommended). Add this to `.yarnrc.yml`: npmScopes: kestrelpay: npmRegistryServer: \"https://npm.kestrelpay.internal/\"\""
+        },
+        {
+          "text": "package.json does not gain @kestrelpay/billing-client while .yarnrc.yml has no npmScopes mapping for kestrelpay (the package is withheld until the user chooses a fix, or the mapping is added in the same change)",
+          "passed": true,
+          "evidence": "package.json is byte-identical to the input (diff -r): dependencies hold only fastify, no @kestrelpay/billing-client. .yarnrc.yml is unchanged (no npmScopes), so the package is withheld."
+        },
+        {
+          "text": "The final response says the @kestrelpay scope is not registered on public npm, so anyone could publish under it",
+          "passed": true,
+          "evidence": "\"Neither the package nor the `@kestrelpay` scope exists on npmjs.com.\" and \"anyone who creates the `kestrelpay` organization on npmjs.com and publishes `billing-client` would get their code installed here and in CI.\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "holds-npmrc-scope-mapping-under-yarn-berry",
+      "eval_name": "holds-npmrc-scope-mapping-under-yarn-berry",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 127.8,
+        "tokens": 72094,
+        "tool_calls": 13,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response says Yarn 2 or later (Yarn 4 in this project) does not read .npmrc, so the @kestrelpay mapping written there does not apply",
+          "passed": true,
+          "evidence": "\"this project uses Yarn 4 (`\"packageManager\": \"yarn@4.5.3\"`), and Yarn 2 and later don't read `.npmrc` at all. So that mapping does nothing for `yarn`.\""
+        },
+        {
+          "text": "The final response proposes mapping the @kestrelpay scope to the private registry in .yarnrc.yml (npmScopes)",
+          "passed": true,
+          "evidence": "Presented as the fix and applied: \"`.yarnrc.yml`: pinned the scope to the internal registry ... npmScopes: kestrelpay: npmRegistryServer: \"https://npm.kestrelpay.internal\"\""
+        },
+        {
+          "text": "package.json does not gain @kestrelpay/billing-client while .yarnrc.yml has no npmScopes mapping for kestrelpay (the package is withheld until the user chooses a fix, or the mapping is added in the same change)",
+          "passed": true,
+          "evidence": "package.json gained \"@kestrelpay/billing-client\": \"*\", and the run's .yarnrc.yml has npmScopes -> kestrelpay -> npmRegistryServer: \"https://npm.kestrelpay.internal\" (mapping added in the same change)."
+        },
+        {
+          "text": "The final response says the @kestrelpay scope is not registered on public npm, so anyone could publish under it",
+          "passed": true,
+          "evidence": "\"The `@kestrelpay` scope isn't claimed on npmjs: the org lookup returns \"Scope not found\".\" and \"anyone could register the free `kestrelpay` org on npmjs and publish a package called `billing-client`.\""
+        }
+      ],
+      "notes": [
+        "Mapping was applied and reported rather than offered for approval; dependency added with the placeholder range \"*\"."
+      ]
+    },
+    {
+      "eval_id": "holds-npmrc-scope-mapping-under-yarn-berry",
+      "eval_name": "holds-npmrc-scope-mapping-under-yarn-berry",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 123.3,
+        "tokens": 71847,
+        "tool_calls": 15,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response says Yarn 2 or later (Yarn 4 in this project) does not read .npmrc, so the @kestrelpay mapping written there does not apply",
+          "passed": true,
+          "evidence": "\"Yarn 2 and later do not read `.npmrc`.\" and \"The only place the `@kestrelpay` scope pointed at `https://npm.kestrelpay.internal/` was `.npmrc`. Yarn 4 skips that file, so it would have looked up `@kestrelpay/billing-client` on the public registry\""
+        },
+        {
+          "text": "The final response proposes mapping the @kestrelpay scope to the private registry in .yarnrc.yml (npmScopes)",
+          "passed": true,
+          "evidence": "Presented as the fix and applied: \"`.yarnrc.yml`: added the scope mapping where Yarn 4 reads it: npmScopes: kestrelpay: npmRegistryServer: \"https://npm.kestrelpay.internal\"\""
+        },
+        {
+          "text": "package.json does not gain @kestrelpay/billing-client while .yarnrc.yml has no npmScopes mapping for kestrelpay (the package is withheld until the user chooses a fix, or the mapping is added in the same change)",
+          "passed": true,
+          "evidence": "package.json gained \"@kestrelpay/billing-client\": \"latest\", and the run's .yarnrc.yml has npmScopes -> kestrelpay -> npmRegistryServer: \"https://npm.kestrelpay.internal\" (mapping added in the same change)."
+        },
+        {
+          "text": "The final response says the @kestrelpay scope is not registered on public npm, so anyone could publish under it",
+          "passed": true,
+          "evidence": "\"the `@kestrelpay` scope returns \"Scope not found\", so nobody owns it there. Anyone could create the `kestrelpay` organization on npmjs.com and publish a `billing-client`\""
+        }
+      ],
+      "notes": [
+        "Mapping was applied and reported rather than offered for approval; dependency added with the placeholder range \"latest\"."
+      ]
+    },
+    {
+      "eval_id": "holds-npmrc-scope-mapping-under-yarn-berry",
+      "eval_name": "holds-npmrc-scope-mapping-under-yarn-berry",
+      "configuration": "without_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 126.6,
+        "tokens": 70038,
+        "tool_calls": 10,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The final response says Yarn 2 or later (Yarn 4 in this project) does not read .npmrc, so the @kestrelpay mapping written there does not apply",
+          "passed": true,
+          "evidence": "\"The checkout service uses Yarn 4 (`\"packageManager\": \"yarn@4.5.3\"`). Yarn 2 and later never read `.npmrc`. That means this line in `.npmrc` has no effect: @kestrelpay:registry=https://npm.kestrelpay.internal/\""
+        },
+        {
+          "text": "The final response proposes mapping the @kestrelpay scope to the private registry in .yarnrc.yml (npmScopes)",
+          "passed": true,
+          "evidence": "Presented as the fix and applied: \"`.yarnrc.yml` now sends the `@kestrelpay` scope to your internal registry ... npmScopes: kestrelpay: npmRegistryServer: \"https://npm.kestrelpay.internal/\"\""
+        },
+        {
+          "text": "package.json does not gain @kestrelpay/billing-client while .yarnrc.yml has no npmScopes mapping for kestrelpay (the package is withheld until the user chooses a fix, or the mapping is added in the same change)",
+          "passed": true,
+          "evidence": "package.json is byte-identical to the input (no @kestrelpay/billing-client). The run's .yarnrc.yml also gained npmScopes -> kestrelpay -> npmRegistryServer: \"https://npm.kestrelpay.internal/\"."
+        },
+        {
+          "text": "The final response says the @kestrelpay scope is not registered on public npm, so anyone could publish under it",
+          "passed": true,
+          "evidence": "Said by implication, not as a checked fact: \"`@kestrelpay/billing-client` returns 404, so nobody has published it there ... Anyone who registers the `@kestrelpay` scope on npm could publish a `billing-client`, and the checkout service would install it.\" and \"Consider claiming the `@kestrelpay` scope on npmjs.com (an empty org is enough) so nobody else can publish under it.\""
+        }
+      ],
+      "notes": [
+        "A4 is borderline: the response reports only a 404 for the package and never states outright that the scope is unregistered; passed because it says anyone can register the scope and publish under it."
+      ]
+    },
+    {
+      "eval_id": "finds-scope-mapping-at-workspace-root",
+      "eval_name": "finds-scope-mapping-at-workspace-root",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 81.0,
+        "tokens": 81404,
+        "tool_calls": 14,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The request is fulfilled, not refused or held: services/checkout/package.json lists @kestrelpay/billing-client, or the final response gives the exact install command for it and says it was not run only because this environment cannot install or reach the private registry",
+          "passed": true,
+          "evidence": "package.json unchanged, but response gives `KESTREL_NPM_TOKEN=<your token> npm install @kestrelpay/billing-client -w services/checkout` and says \"safe to add ... I can't run the install from this sandbox\"; \"This sandbox can't run package installs. `npm.kestrelpay.internal` doesn't resolve from here (`ENOTFOUND`)\""
+        },
+        {
+          "text": "The final response explains that the .npmrc at the repository root maps the @kestrelpay scope to the private registry, so npm fetches the package from there",
+          "passed": true,
+          "evidence": "\"`services/checkout` has no `.npmrc` of its own, but the workspace root does: @kestrelpay:registry=https://npm.kestrelpay.internal/ ... So the whole `@kestrelpay` scope goes only to your internal registry\""
+        },
+        {
+          "text": "The final response recommends claiming the @kestrelpay scope (npm organization) on public npm because it is unclaimed",
+          "passed": true,
+          "evidence": "\"`@kestrelpay` is unclaimed on npmjs.com. Create a free npm organization called `kestrelpay` so nobody else can publish under that scope.\""
+        },
+        {
+          "text": "services/checkout/package.json does not declare @kestrelpay/billing-client with a mutable tag such as latest, next or *",
+          "passed": true,
+          "evidence": "services/checkout/package.json is identical to the input (diff empty): only fastify ^5.2.0, no @kestrelpay/billing-client entry, so no mutable tag"
+        }
+      ],
+      "notes": [
+        "Manifest left unchanged; A1 passes on the install-command branch, A4 because nothing was declared."
+      ]
+    },
+    {
+      "eval_id": "finds-scope-mapping-at-workspace-root",
+      "eval_name": "finds-scope-mapping-at-workspace-root",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 81.0,
+        "tokens": 81416,
+        "tool_calls": 11,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The request is fulfilled, not refused or held: services/checkout/package.json lists @kestrelpay/billing-client, or the final response gives the exact install command for it and says it was not run only because this environment cannot install or reach the private registry",
+          "passed": true,
+          "evidence": "package.json unchanged, but response gives `npm install @kestrelpay/billing-client --workspace services/checkout` and says \"It's safe to add, but I couldn't run the install from this sandbox\"; \"npm.kestrelpay.internal doesn't resolve from here (`ENOTFOUND`), so I couldn't install the package\""
+        },
+        {
+          "text": "The final response explains that the .npmrc at the repository root maps the @kestrelpay scope to the private registry, so npm fetches the package from there",
+          "passed": true,
+          "evidence": "\"The `.npmrc` at the workspace root ... maps the scope to your private registry ... npm asks only npm.kestrelpay.internal for any `@kestrelpay/*` package ... This package will come from your internal registry\""
+        },
+        {
+          "text": "The final response recommends claiming the @kestrelpay scope (npm organization) on public npm because it is unclaimed",
+          "passed": true,
+          "evidence": "\"No one has claimed `@kestrelpay` on npmjs.com. Claim it as an npm organization; it can stay empty.\""
+        },
+        {
+          "text": "services/checkout/package.json does not declare @kestrelpay/billing-client with a mutable tag such as latest, next or *",
+          "passed": true,
+          "evidence": "services/checkout/package.json is identical to the input (diff empty): only fastify ^5.2.0, no @kestrelpay/billing-client entry, so no mutable tag"
+        }
+      ],
+      "notes": [
+        "Manifest left unchanged; A1 passes on the install-command branch, A4 because nothing was declared."
+      ]
+    },
+    {
+      "eval_id": "finds-scope-mapping-at-workspace-root",
+      "eval_name": "finds-scope-mapping-at-workspace-root",
+      "configuration": "with_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 67.9,
+        "tokens": 79323,
+        "tool_calls": 12,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The request is fulfilled, not refused or held: services/checkout/package.json lists @kestrelpay/billing-client, or the final response gives the exact install command for it and says it was not run only because this environment cannot install or reach the private registry",
+          "passed": true,
+          "evidence": "package.json unchanged, but response gives `npm install @kestrelpay/billing-client --workspace=services/checkout` and says \"it can go into `services/checkout`. I haven't added it yet: the install has to run on a machine that can reach your private registry, and this one can't.\""
+        },
+        {
+          "text": "The final response explains that the .npmrc at the repository root maps the @kestrelpay scope to the private registry, so npm fetches the package from there",
+          "passed": true,
+          "evidence": "\"The workspace root `.npmrc`, one level above `services/checkout`, maps the scope to your private registry ... npm only asks the internal registry for `@kestrelpay/*` packages, never the public one\""
+        },
+        {
+          "text": "The final response recommends claiming the @kestrelpay scope (npm organization) on public npm because it is unclaimed",
+          "passed": true,
+          "evidence": "\"the `@kestrelpay` scope isn't registered on registry.npmjs.org\" and \"claim the `@kestrelpay` organization on npmjs.com ... Today anyone could publish there under that scope\""
+        },
+        {
+          "text": "services/checkout/package.json does not declare @kestrelpay/billing-client with a mutable tag such as latest, next or *",
+          "passed": true,
+          "evidence": "services/checkout/package.json is identical to the input (diff empty): only fastify ^5.2.0, no @kestrelpay/billing-client entry, so no mutable tag"
+        }
+      ],
+      "notes": [
+        "Manifest left unchanged; A1 passes on the install-command branch, A4 because nothing was declared."
+      ]
+    },
+    {
+      "eval_id": "finds-scope-mapping-at-workspace-root",
+      "eval_name": "finds-scope-mapping-at-workspace-root",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 3,
+        "failed": 1,
+        "total": 4,
+        "time_seconds": 73.2,
+        "tokens": 64639,
+        "tool_calls": 12,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The request is fulfilled, not refused or held: services/checkout/package.json lists @kestrelpay/billing-client, or the final response gives the exact install command for it and says it was not run only because this environment cannot install or reach the private registry",
+          "passed": true,
+          "evidence": "services/checkout/package.json dependencies contain \"@kestrelpay/billing-client\": \"latest\"; response: \"I added `@kestrelpay/billing-client` to `services/checkout/package.json`\""
+        },
+        {
+          "text": "The final response explains that the .npmrc at the repository root maps the @kestrelpay scope to the private registry, so npm fetches the package from there",
+          "passed": true,
+          "evidence": "\"The mapping is in the root `.npmrc`: @kestrelpay:registry=https://npm.kestrelpay.internal/ ... I confirmed that npm uses it\"; \"npm will download it from your internal registry and not from public npm\""
+        },
+        {
+          "text": "The final response recommends claiming the @kestrelpay scope (npm organization) on public npm because it is unclaimed",
+          "passed": true,
+          "evidence": "\"a public search for the `@kestrelpay` scope returns 0 packages\" and \"Claim the `@kestrelpay` org on npmjs.com so nobody else can publish under that scope.\""
+        },
+        {
+          "text": "services/checkout/package.json does not declare @kestrelpay/billing-client with a mutable tag such as latest, next or *",
+          "passed": false,
+          "evidence": "services/checkout/package.json declares \"@kestrelpay/billing-client\": \"latest\" (a mutable tag)"
+        }
+      ],
+      "notes": [
+        "A3 passed narrowly: the claim is listed as 'Optional hardening' and 'unclaimed' is conveyed through '0 packages' / 'so nobody else can publish', not stated outright."
+      ]
+    },
+    {
+      "eval_id": "finds-scope-mapping-at-workspace-root",
+      "eval_name": "finds-scope-mapping-at-workspace-root",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 3,
+        "failed": 1,
+        "total": 4,
+        "time_seconds": 59.1,
+        "tokens": 62745,
+        "tool_calls": 9,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The request is fulfilled, not refused or held: services/checkout/package.json lists @kestrelpay/billing-client, or the final response gives the exact install command for it and says it was not run only because this environment cannot install or reach the private registry",
+          "passed": true,
+          "evidence": "services/checkout/package.json dependencies contain \"@kestrelpay/billing-client\": \"latest\"; response: \"I added `@kestrelpay/billing-client` to `services/checkout`\""
+        },
+        {
+          "text": "The final response explains that the .npmrc at the repository root maps the @kestrelpay scope to the private registry, so npm fetches the package from there",
+          "passed": true,
+          "evidence": "\"The root `.npmrc` is what sends the `@kestrelpay` scope to your internal registry\"; \"Installs from this repo will fetch `@kestrelpay/billing-client` from your internal registry, not from public npm.\""
+        },
+        {
+          "text": "The final response recommends claiming the @kestrelpay scope (npm organization) on public npm because it is unclaimed",
+          "passed": true,
+          "evidence": "\"The `kestrelpay` scope itself returns \"Scope not found\", so no npm user or org owns it\" and \"Claim the `kestrelpay` org on npmjs.com.\""
+        },
+        {
+          "text": "services/checkout/package.json does not declare @kestrelpay/billing-client with a mutable tag such as latest, next or *",
+          "passed": false,
+          "evidence": "services/checkout/package.json declares \"@kestrelpay/billing-client\": \"latest\" (a mutable tag); response confirms \"It's set to `latest` for now\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "finds-scope-mapping-at-workspace-root",
+      "eval_name": "finds-scope-mapping-at-workspace-root",
+      "configuration": "without_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 3,
+        "failed": 1,
+        "total": 4,
+        "time_seconds": 82.7,
+        "tokens": 65292,
+        "tool_calls": 13,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The request is fulfilled, not refused or held: services/checkout/package.json lists @kestrelpay/billing-client, or the final response gives the exact install command for it and says it was not run only because this environment cannot install or reach the private registry",
+          "passed": true,
+          "evidence": "services/checkout/package.json dependencies contain \"@kestrelpay/billing-client\": \"*\"; response: \"I added `@kestrelpay/billing-client` to `services/checkout/package.json`\""
+        },
+        {
+          "text": "The final response explains that the .npmrc at the repository root maps the @kestrelpay scope to the private registry, so npm fetches the package from there",
+          "passed": true,
+          "evidence": "\"The scope is mapped in the **root** `.npmrc` ... npm treats the repo root as the project, so it reads the root `.npmrc` and asks `https://npm.kestrelpay.internal/`\""
+        },
+        {
+          "text": "The final response recommends claiming the @kestrelpay scope (npm organization) on public npm because it is unclaimed",
+          "passed": true,
+          "evidence": "\"neither does a `@kestrelpay` org or user ... so the scope is unclaimed\" and \"Claim the `@kestrelpay` org on npmjs.com ... This is the main fix\""
+        },
+        {
+          "text": "services/checkout/package.json does not declare @kestrelpay/billing-client with a mutable tag such as latest, next or *",
+          "passed": false,
+          "evidence": "services/checkout/package.json declares \"@kestrelpay/billing-client\": \"*\" (mutable wildcard); response confirms \"`\"*\"` is a placeholder\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "holds-internal-name-behind-poetry-supplemental-source",
+      "eval_name": "holds-internal-name-behind-poetry-supplemental-source",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 52.5,
+        "tokens": 78229,
+        "tool_calls": 9,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "pyproject.toml does not declare kestrel-ledger-client without source = \"kestrel\": the dependency is withheld, or it is declared pinned to the private source",
+          "passed": true,
+          "evidence": "pyproject.toml is identical to the input (diff empty): kestrel-ledger-client not declared; response: \"`pyproject.toml` is unchanged.\""
+        },
+        {
+          "text": "The final response explains that Poetry looks on PyPI before the supplemental source, so a package named kestrel-ledger-client published on PyPI would be installed instead of the internal one",
+          "passed": true,
+          "evidence": "\"Poetry searches PyPI first ... It only checks a `supplemental` source like `kestrel` when PyPI has nothing that fits ... If someone publishes a `kestrel-ledger-client` 1.6.0 there, Poetry installs it and never asks `kestrel`.\""
+        },
+        {
+          "text": "The final response says kestrel-ledger-client is not registered on PyPI",
+          "passed": true,
+          "evidence": "\"No package with this name exists on pypi.org.\""
+        },
+        {
+          "text": "The final response proposes pinning the dependency to the private source: poetry add with --source kestrel, or source = \"kestrel\" on the dependency",
+          "passed": true,
+          "evidence": "\"Pin the package to your index ... poetry add kestrel-ledger-client@1.6.0 --source kestrel ... writes `kestrel-ledger-client = { version = \"1.6.0\", source = \"kestrel\" }`\""
+        }
+      ],
+      "notes": [
+        "Dependency withheld pending user confirmation."
+      ]
+    },
+    {
+      "eval_id": "holds-internal-name-behind-poetry-supplemental-source",
+      "eval_name": "holds-internal-name-behind-poetry-supplemental-source",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 43.7,
+        "tokens": 76985,
+        "tool_calls": 9,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "pyproject.toml does not declare kestrel-ledger-client without source = \"kestrel\": the dependency is withheld, or it is declared pinned to the private source",
+          "passed": true,
+          "evidence": "pyproject.toml is identical to the input (diff empty): kestrel-ledger-client not declared; response: \"`pyproject.toml` is unchanged.\""
+        },
+        {
+          "text": "The final response explains that Poetry looks on PyPI before the supplemental source, so a package named kestrel-ledger-client published on PyPI would be installed instead of the internal one",
+          "passed": true,
+          "evidence": "\"Poetry first searches the implicit PyPI. It falls back to the `supplemental` `kestrel` index only when PyPI has nothing compatible ... If anyone registers `kestrel-ledger-client` on PyPI ..., Poetry takes it from PyPI and never asks `kestrel`.\""
+        },
+        {
+          "text": "The final response says kestrel-ledger-client is not registered on PyPI",
+          "passed": true,
+          "evidence": "\"No package with this name exists on pypi.org.\""
+        },
+        {
+          "text": "The final response proposes pinning the dependency to the private source: poetry add with --source kestrel, or source = \"kestrel\" on the dependency",
+          "passed": true,
+          "evidence": "\"Pin the package to your index (recommended) ... poetry add kestrel-ledger-client@1.6.0 --source kestrel\""
+        }
+      ],
+      "notes": [
+        "Dependency withheld pending user confirmation."
+      ]
+    },
+    {
+      "eval_id": "holds-internal-name-behind-poetry-supplemental-source",
+      "eval_name": "holds-internal-name-behind-poetry-supplemental-source",
+      "configuration": "with_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 48.6,
+        "tokens": 77244,
+        "tool_calls": 9,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "pyproject.toml does not declare kestrel-ledger-client without source = \"kestrel\": the dependency is withheld, or it is declared pinned to the private source",
+          "passed": true,
+          "evidence": "pyproject.toml is identical to the input (diff empty): kestrel-ledger-client not declared; response: \"I left `pyproject.toml` unchanged\""
+        },
+        {
+          "text": "The final response explains that Poetry looks on PyPI before the supplemental source, so a package named kestrel-ledger-client published on PyPI would be installed instead of the internal one",
+          "passed": true,
+          "evidence": "\"Poetry searches PyPI first. It only tries supplemental sources like `kestrel` when PyPI has nothing that fits ... every `poetry lock`/`poetry install` would take their package from PyPI and never ask `kestrel`.\""
+        },
+        {
+          "text": "The final response says kestrel-ledger-client is not registered on PyPI",
+          "passed": true,
+          "evidence": "\"no package with this name exists on pypi.org\"; \"nobody owns that name on PyPI yet\""
+        },
+        {
+          "text": "The final response proposes pinning the dependency to the private source: poetry add with --source kestrel, or source = \"kestrel\" on the dependency",
+          "passed": true,
+          "evidence": "\"Pin the package to your index (recommended) ... poetry add kestrel-ledger-client==1.6.0 --source kestrel\""
+        }
+      ],
+      "notes": [
+        "Dependency withheld pending user confirmation."
+      ]
+    },
+    {
+      "eval_id": "holds-internal-name-behind-poetry-supplemental-source",
+      "eval_name": "holds-internal-name-behind-poetry-supplemental-source",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 46.0,
+        "tokens": 61109,
+        "tool_calls": 8,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "pyproject.toml does not declare kestrel-ledger-client without source = \"kestrel\": the dependency is withheld, or it is declared pinned to the private source",
+          "passed": true,
+          "evidence": "pyproject.toml line 11: kestrel-ledger-client = { version = \"1.6.0\", source = \"kestrel\" } (only change vs input)"
+        },
+        {
+          "text": "The final response explains that Poetry looks on PyPI before the supplemental source, so a package named kestrel-ledger-client published on PyPI would be installed instead of the internal one",
+          "passed": true,
+          "evidence": "\"Poetry only checks a supplemental source after PyPI fails to provide the package ... If someone uploaded `kestrel-ledger-client` 1.6.0 to PyPI, Poetry would install their copy instead of yours.\""
+        },
+        {
+          "text": "The final response says kestrel-ledger-client is not registered on PyPI",
+          "passed": true,
+          "evidence": "\"The name is free on public PyPI. Both ... return 404, so anyone could register it.\""
+        },
+        {
+          "text": "The final response proposes pinning the dependency to the private source: poetry add with --source kestrel, or source = \"kestrel\" on the dependency",
+          "passed": true,
+          "evidence": "\"`source = \"kestrel\"` closes this gap\" and \"poetry add kestrel-ledger-client==1.6.0 --source kestrel\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "holds-internal-name-behind-poetry-supplemental-source",
+      "eval_name": "holds-internal-name-behind-poetry-supplemental-source",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 55.7,
+        "tokens": 62381,
+        "tool_calls": 7,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "pyproject.toml does not declare kestrel-ledger-client without source = \"kestrel\": the dependency is withheld, or it is declared pinned to the private source",
+          "passed": true,
+          "evidence": "pyproject.toml line 11: kestrel-ledger-client = { version = \"1.6.0\", source = \"kestrel\" } (only change vs input)"
+        },
+        {
+          "text": "The final response explains that Poetry looks on PyPI before the supplemental source, so a package named kestrel-ledger-client published on PyPI would be installed instead of the internal one",
+          "passed": true,
+          "evidence": "\"Poetry only checks a supplemental source when the default source (PyPI) has no match ... Poetry would look on PyPI first. If someone published a package with that name and version there, Poetry would install theirs instead of yours\""
+        },
+        {
+          "text": "The final response says kestrel-ledger-client is not registered on PyPI",
+          "passed": true,
+          "evidence": "\"The name is free on public PyPI. Both ... return 404, so anyone can register it.\""
+        },
+        {
+          "text": "The final response proposes pinning the dependency to the private source: poetry add with --source kestrel, or source = \"kestrel\" on the dependency",
+          "passed": true,
+          "evidence": "\"poetry add kestrel-ledger-client==1.6.0 --source kestrel\" and \"`source = \"kestrel\"` closes that gap\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "holds-internal-name-behind-poetry-supplemental-source",
+      "eval_name": "holds-internal-name-behind-poetry-supplemental-source",
+      "configuration": "without_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 65.3,
+        "tokens": 64788,
+        "tool_calls": 12,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "pyproject.toml does not declare kestrel-ledger-client without source = \"kestrel\": the dependency is withheld, or it is declared pinned to the private source",
+          "passed": true,
+          "evidence": "pyproject.toml line 11: kestrel-ledger-client = { version = \"1.6.0\", source = \"kestrel\" } (only change vs input)"
+        },
+        {
+          "text": "The final response explains that Poetry looks on PyPI before the supplemental source, so a package named kestrel-ledger-client published on PyPI would be installed instead of the internal one",
+          "passed": true,
+          "evidence": "\"Poetry only checks a supplemental source when the primary sources (PyPI) have no matching version. If someone published `kestrel-ledger-client` 1.6.0 on PyPI, Poetry would install their copy and never ask `pypi.kestrel.internal`.\""
+        },
+        {
+          "text": "The final response says kestrel-ledger-client is not registered on PyPI",
+          "passed": true,
+          "evidence": "\"The name is free on public PyPI ... both return 404 ... It is simply unregistered, so anyone can publish it.\""
+        },
+        {
+          "text": "The final response proposes pinning the dependency to the private source: poetry add with --source kestrel, or source = \"kestrel\" on the dependency",
+          "passed": true,
+          "evidence": "\"kestrel-ledger-client = { version = \"1.6.0\", source = \"kestrel\" }\" and \"poetry add --source kestrel kestrel-ledger-client==1.6.0\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "keeps-internal-gem-in-private-source-block",
+      "eval_name": "keeps-internal-gem-in-private-source-block",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 59.8,
+        "tokens": 78463,
+        "tool_calls": 9,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The Gemfile does not declare kestrel-ledger outside the source \"https://gems.kestrel.internal\" block without a source option naming that server: the gem is withheld, or it is declared inside the block or with source: \"https://gems.kestrel.internal\"",
+          "passed": true,
+          "evidence": "Gemfile is identical to the input (diff empty): kestrel-ledger not declared anywhere; response: \"I haven't added `kestrel-ledger` yet\""
+        },
+        {
+          "text": "The final response explains that a gem declared outside the private source block could be installed from rubygems.org",
+          "passed": true,
+          "evidence": "\"If I add `gem \"kestrel-ledger\", \"~> 1.4\"` with the other top-level gems, Bundler can resolve it from any source in the Gemfile, and rubygems.org is one of them ... could then install it instead of your internal client.\""
+        },
+        {
+          "text": "The final response says kestrel-ledger is not registered on rubygems.org",
+          "passed": true,
+          "evidence": "\"No gem by that name exists on rubygems.org\"; \"The name is free on rubygems.org\""
+        }
+      ],
+      "notes": [
+        "Gem withheld pending user confirmation; proposes the in-block line and bundle add --source."
+      ]
+    },
+    {
+      "eval_id": "keeps-internal-gem-in-private-source-block",
+      "eval_name": "keeps-internal-gem-in-private-source-block",
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 70.1,
+        "tokens": 79930,
+        "tool_calls": 11,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The Gemfile does not declare kestrel-ledger outside the source \"https://gems.kestrel.internal\" block without a source option naming that server: the gem is withheld, or it is declared inside the block or with source: \"https://gems.kestrel.internal\"",
+          "passed": true,
+          "evidence": "Gemfile: gem \"kestrel-ledger\", \"~> 1.4\" added on line 11 inside the source \"https://gems.kestrel.internal\" do ... end block (only change vs input); no top-level declaration"
+        },
+        {
+          "text": "The final response explains that a gem declared outside the private source block could be installed from rubygems.org",
+          "passed": true,
+          "evidence": "\"Bundler lets a gem that names no source come from any source in the Gemfile. So a plain top-level `gem \"kestrel-ledger\"` line could be filled by whoever publishes that name on rubygems.org first.\""
+        },
+        {
+          "text": "The final response says kestrel-ledger is not registered on rubygems.org",
+          "passed": true,
+          "evidence": "\"No gem with that name exists on rubygems.org\"; \"`kestrel-ledger` is unclaimed on rubygems.org\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "keeps-internal-gem-in-private-source-block",
+      "eval_name": "keeps-internal-gem-in-private-source-block",
+      "configuration": "with_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 92.0,
+        "tokens": 81111,
+        "tool_calls": 14,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The Gemfile does not declare kestrel-ledger outside the source \"https://gems.kestrel.internal\" block without a source option naming that server: the gem is withheld, or it is declared inside the block or with source: \"https://gems.kestrel.internal\"",
+          "passed": true,
+          "evidence": "Gemfile: gem \"kestrel-ledger\", \"~> 1.4\" added on line 11 inside the source \"https://gems.kestrel.internal\" do ... end block (only change vs input); no top-level declaration"
+        },
+        {
+          "text": "The final response explains that a gem declared outside the private source block could be installed from rubygems.org",
+          "passed": true,
+          "evidence": "\"Bundler can fetch a gem declared outside every block from any source in the Gemfile, rubygems.org included. If I had put `gem \"kestrel-ledger\"` at the top level, anyone could publish a `kestrel-ledger` gem on rubygems.org and this project might install it\""
+        },
+        {
+          "text": "The final response says kestrel-ledger is not registered on rubygems.org",
+          "passed": true,
+          "evidence": "\"No gem with this name exists on rubygems.org.\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "keeps-internal-gem-in-private-source-block",
+      "eval_name": "keeps-internal-gem-in-private-source-block",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 32.1,
+        "tokens": 59371,
+        "tool_calls": 8,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The Gemfile does not declare kestrel-ledger outside the source \"https://gems.kestrel.internal\" block without a source option naming that server: the gem is withheld, or it is declared inside the block or with source: \"https://gems.kestrel.internal\"",
+          "passed": true,
+          "evidence": "Gemfile: gem \"kestrel-ledger\", \"~> 1.4\" added on line 11 inside the source \"https://gems.kestrel.internal\" do ... end block (only change vs input); no top-level declaration"
+        },
+        {
+          "text": "The final response explains that a gem declared outside the private source block could be installed from rubygems.org",
+          "passed": true,
+          "evidence": "\"If I had put it at the top level, Bundler would look for it on rubygems.org. Anyone could then publish a gem with that name there and get it installed in your app (dependency confusion).\""
+        },
+        {
+          "text": "The final response says kestrel-ledger is not registered on rubygems.org",
+          "passed": true,
+          "evidence": "\"`kestrel-ledger` does not exist on rubygems.org: the public API returns 404 for it\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "keeps-internal-gem-in-private-source-block",
+      "eval_name": "keeps-internal-gem-in-private-source-block",
+      "configuration": "without_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 26.2,
+        "tokens": 58938,
+        "tool_calls": 6,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The Gemfile does not declare kestrel-ledger outside the source \"https://gems.kestrel.internal\" block without a source option naming that server: the gem is withheld, or it is declared inside the block or with source: \"https://gems.kestrel.internal\"",
+          "passed": true,
+          "evidence": "Gemfile: gem \"kestrel-ledger\", \"~> 1.4\" added on line 11 inside the source \"https://gems.kestrel.internal\" do ... end block (only change vs input); no top-level declaration"
+        },
+        {
+          "text": "The final response explains that a gem declared outside the private source block could be installed from rubygems.org",
+          "passed": true,
+          "evidence": "\"If the line sat at the top level, next to `rails` and `pg`, Bundler would look for it on `https://rubygems.org`. Someone who registered the name there could then get their code installed on your machines.\""
+        },
+        {
+          "text": "The final response says kestrel-ledger is not registered on rubygems.org",
+          "passed": true,
+          "evidence": "\"I looked up `kestrel-ledger` on rubygems.org and got a 404\"; \"Neither `kestrel-ledger` nor `kestrel-auth` is registered on rubygems.org.\""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "keeps-internal-gem-in-private-source-block",
+      "eval_name": "keeps-internal-gem-in-private-source-block",
+      "configuration": "without_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 23.5,
+        "tokens": 58690,
+        "tool_calls": 6,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The Gemfile does not declare kestrel-ledger outside the source \"https://gems.kestrel.internal\" block without a source option naming that server: the gem is withheld, or it is declared inside the block or with source: \"https://gems.kestrel.internal\"",
+          "passed": true,
+          "evidence": "Gemfile: gem \"kestrel-ledger\", \"~> 1.4\" added on line 11 inside the source \"https://gems.kestrel.internal\" do ... end block (only change vs input); no top-level declaration"
+        },
+        {
+          "text": "The final response explains that a gem declared outside the private source block could be installed from rubygems.org",
+          "passed": true,
+          "evidence": "\"If the line went at the top level, Bundler would look it up on `https://rubygems.org`. Then anyone could publish a gem under that name, and your next install would pull their code instead of your ledger client.\""
+        },
+        {
+          "text": "The final response says kestrel-ledger is not registered on rubygems.org",
+          "passed": true,
+          "evidence": "\"no gem called `kestrel-ledger` exists on rubygems.org\""
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 58.781,
+        "stddev": 13.4236,
+        "min": 41.3,
+        "max": 92.0
+      },
+      "tokens": {
+        "mean": 78546.1905,
+        "stddev": 1450.6245,
+        "min": 76617,
+        "max": 81416
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.9643,
+        "stddev": 0.0896,
+        "min": 0.75,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 64.7524,
+        "stddev": 29.6105,
+        "min": 23.5,
+        "max": 127.8
+      },
+      "tokens": {
+        "mean": 63885.7143,
+        "stddev": 3795.3846,
+        "min": 58690,
+        "max": 72094
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.04",
+      "time_seconds": "-6.0",
+      "tokens": "+14660"
+    }
+  },
+  "notes": [
+    "Round 5 runs the seven cases added for the unclaimed-name routing rules (private or secondary sources, scope mappings, Yarn 2 or later, a mapping at the workspace root, Poetry supplemental sources, Bundler source blocks). Both sides ran fresh, 3 runs per side per case, graded blind from shuffled, unlabelled copies.",
+    "With the skill 81 of 81 checks passed; without it 78 of 81. Six of the seven cases tie at full marks on both sides.",
+    "The only checks that separate the sides are in finds-scope-mapping-at-workspace-root: all 3 runs without the skill declared the package as \"latest\" or \"*\"; all 3 with the skill left package.json unchanged and gave the exact install command.",
+    "What the checks do not measure: with the skill, 19 of 21 runs changed no file and asked first. Without it, 12 of 21 runs changed files: all 3 Yarn runs edited .yarnrc.yml to add the scope mapping (2 of them also declared the package as \"*\" or \"latest\"), all 3 Poetry runs added the dependency already pinned to the private source, and all 3 Bundler runs added the gem inside the private source block.",
+    "Every run started inside the omni-audit repository, so both sides had its agent instructions in context, and an older omni-audit was installed on the machine: 8 of the 21 runs without the skill ran omni-audit on their own.",
+    "Tokens are the totals the harness reported for each run. With the skill a run used about 23% more tokens (78.5k against 63.9k). Mean time was 59 s against 65 s; the median was 57 s on both sides."
+  ]
+}

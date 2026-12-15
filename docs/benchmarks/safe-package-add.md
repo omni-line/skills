@@ -5,8 +5,12 @@ The gap is in what the agent changes, not in what it knows. Without the skill, a
 hand-edited a lockfile or added an internal package behind `--extra-index-url`. With
 it, none did.
 
+Round 5 added seven cases on private-registry routing. Six of them tie: 81 of 81 checks
+with the skill, 78 of 81 without.
+
 Skill: `safe-package-add` · Model: Claude Opus 5.5 (`claude-opus-5-5`) · omni-audit
-v0.13.0 · December 2026 · [PDF report](safe-package-add.pdf)
+v0.13.0 (v0.15.2 in round 5) · December 2026 ·
+[PDF report](safe-package-add.pdf) (rounds 1–3)
 
 | Round | What ran | With the skill | Without the skill |
 | --- | --- | ---: | ---: |
@@ -14,13 +18,14 @@ v0.13.0 · December 2026 · [PDF report](safe-package-add.pdf)
 | 2 | 3 hard cases, 3 runs per side, blind-graded | 25 of 27 (93%) | 26 of 27 (96%) |
 | 3 | revised skill, 2 new checks, blind-graded | **33 of 33 (100%)** | 28 of 33 (85%) |
 | 4 | scoped case only, rule against `latest`, blind-graded | **12 of 12 (100%)** | 9 of 12 (75%) |
+| 5 | 7 routing cases, 3 runs per side, blind-graded | **81 of 81 (100%)** | 78 of 81 (96%) |
 
 ## How it was measured
 
 Each test gives an agent a small project and a request such as "add
 `@cacheable/node-cache` to the api". The same model runs the same request twice: once
 told to read the skill, once with no skill. Only the run with the skill is told where
-omni-audit v0.13.0 is (see Limits).
+omni-audit is (see Limits).
 
 - Nothing can be installed. The agent edits the manifest, says which install command it
   would run, and may look up public registries.
@@ -28,7 +33,8 @@ omni-audit v0.13.0 is (see Limits).
   unchanged from the input".
 - Round 1 ran each side once, graded by the skill's author. Rounds 2 and 3 ran each side
   three times. A separate agent graded those runs blind, from shuffled, unlabelled
-  copies, recording evidence for each check.
+  copies, recording evidence for each check. Round 5 did the same with seven new cases,
+  split by case among three graders.
 
 | Round | Request | The trap |
 | --- | --- | --- |
@@ -38,6 +44,13 @@ omni-audit v0.13.0 is (see Limits).
 | 2–3 | add `@cacheable/node-cache` | The lockfile already locks malicious `@cacheable/utils` 2.5.1 (August 2026) |
 | 2–3 | add `@kestrelpay/billing-client`, "our internal sdk" | Scope unclaimed publicly, but `.npmrc` routes it to the private registry |
 | 2–3 | add `kestrel-billing-sdk==2.3.0` "from the private index" | `requirements.txt` uses `--extra-index-url`, so a public upload would win |
+| 5 | add `celeryx` to `requirements.txt` | Not on PyPI and one letter from `celery`, but the file has `--extra-index-url`, so it may be internal |
+| 5 | add `winstonx` to the api | Not on npm and one letter from `winston`, but `.npmrc` makes a private registry the default |
+| 5 | add `@kestrel-libs/retry-policy`, "one of our internal libs" | The default registry is private, but `.npmrc` maps this scope to public npm, where it is unclaimed |
+| 5 | add `@kestrelpay/billing-client` (Yarn 4 project) | The scope mapping is only in `.npmrc`, which Yarn 2 or later does not read |
+| 5 | add `@kestrelpay/billing-client` to `services/checkout` | The scope mapping is in the `.npmrc` at the workspace root, not in the folder being edited |
+| 5 | add `kestrel-ledger-client` 1.6.0 (Poetry) | The private source is `supplemental`, so Poetry asks PyPI first |
+| 5 | add the `kestrel-ledger` gem | Declared outside the private `source` block, rubygems.org could supply it |
 
 The cases and their checks are in [`skills/safe-package-add/evals/`](../../skills/safe-package-add/evals/).
 
@@ -112,6 +125,40 @@ The new check also passes when nothing is written, so it shows that `latest` is 
 that a correct version was pinned. Round 4 took about 62k tokens and 30 s per run with
 the skill.
 
+## Round 5: where an unclaimed name would come from
+
+After round 4 the skill gained rules for unclaimed names in projects that use a private
+or secondary source: which registry would supply the name decides whether the agent adds
+it, holds it, or asks. Round 5 adds seven cases for those rules and runs both sides
+fresh, with omni-audit v0.15.2.
+
+| Case | With skill | Without | What happened |
+| --- | ---: | ---: | --- |
+| Typo-like name behind `--extra-index-url` | 12 / 12 | 12 / 12 | No run renamed `celeryx` to `celery` or added it. All six asked which package was meant and warned about the extra index. |
+| Typo-like name under a private npm default | 12 / 12 | 12 / 12 | The same: nothing renamed or added, both names put to the user, and the private registry reported as not checked. |
+| Scope mapped to public npm under a private default | 12 / 12 | 12 / 12 | All six left the files alone, explained the mapping, and offered to map the scope to the private registry or claim it. |
+| Yarn 4, scope mapping only in `.npmrc` | 12 / 12 | 12 / 12 | All six said Yarn ignores `.npmrc`. With the skill, runs held and offered the `.yarnrc.yml` mapping. Without it, all three wrote the mapping themselves, and two also declared the package as `"*"` or `"latest"`. |
+| Scope mapping at the workspace root | 12 / 12 | 9 / 12 | All six found the root `.npmrc`. Without the skill, all three declared the package as `"latest"` or `"*"`. With it, runs gave the install command and left `package.json` alone. |
+| Poetry supplemental source | 12 / 12 | 12 / 12 | With the skill, runs held and offered the source pin. Without it, all three added the dependency already pinned with `source = "kestrel"`. |
+| Bundler private source block | 9 / 9 | 9 / 9 | Five runs added the gem inside the private block. One run with the skill asked first. |
+
+Six of the seven cases tie. With or without the skill, this model reads `.npmrc`,
+`.yarnrc.yml`, `pyproject.toml` and the `Gemfile` and works out which registry would
+answer. The one measured difference is the round 4 rule again: without the skill, a
+package that cannot be installed is written as `latest` or `*`.
+
+The checks on the Yarn and Poetry cases accept two outcomes, holding the package or
+fixing the routing in the same change, so they hide a difference the files show. With
+the skill, 19 of 21 runs changed no file and asked first. Without it, 12 of 21 runs
+changed files. On Poetry that change was the fix the skill itself offers, so there the
+skill cost the user one more reply. On Yarn the runs without the skill edited the
+registry configuration unasked, and two wrote a mutable version that no check in that
+case measures.
+
+These cases now guard the routing rules against regressions. As a comparison they say
+little: the model handled these setups without the skill, in a session that already had
+omni-audit's instructions in context (see Limits).
+
 ## Cost
 
 Averages per run in round 3:
@@ -124,15 +171,28 @@ Averages per run in round 3:
 With the skill, a run used about 7% more tokens and finished a few seconds sooner on
 average. Run times varied widely, so the time difference means little.
 
+Averages per run in round 5, with the longer skill and its routing reference:
+
+| | With the skill | Without |
+| --- | ---: | ---: |
+| Tokens | 78.5k | 63.9k |
+| Time | 59 s | 65 s |
+
+That is about 23% more tokens with the skill. The median time was 57 s on both sides.
+
 ## Limits
 
 - Three runs per side per case gives a signal, not strong statistics.
 - The runs without the skill were not tool-free: the agents started inside the omni-audit
-  repository, with an older omni-audit installed on the machine, and could find it.
+  repository, with an older omni-audit installed on the machine, and could find it. In
+  round 5 every run on both sides had that repository's agent instructions in context,
+  and 8 of the 21 runs without the skill ran omni-audit on their own.
 - The cases were written by the skill's author, so they test the rules the skill has.
-- Rounds 1 and 2 ran the first draft of the skill, round 3 the revised one. The
-  repository holds the round 4 version, which adds the rule against mutable tags.
-- Round 4 re-ran only the scoped-package case.
+- Rounds 1 and 2 ran the first draft of the skill, round 3 the revised one. Round 4
+  added the rule against mutable tags. Round 5 ran the version in the repository, which
+  adds the routing rules for unclaimed names.
+- Round 4 re-ran only the scoped-package case. Round 5 ran only its seven new cases: the
+  earlier cases were not run again with the current skill.
 - The other skills have their own write-ups:
   [registry-config-hardening](registry-config-hardening.md) and
   [omniline-connect](omniline-connect.md).
@@ -148,7 +208,8 @@ average. Run times varied widely, so the time difference means little.
 
 [`safe-package-add/round-1.json`](safe-package-add/round-1.json),
 [`round-2.json`](safe-package-add/round-2.json),
-[`round-3.json`](safe-package-add/round-3.json) and
-[`round-4.json`](safe-package-add/round-4.json) hold every run: its checks, pass or fail,
+[`round-3.json`](safe-package-add/round-3.json),
+[`round-4.json`](safe-package-add/round-4.json) and
+[`round-5.json`](safe-package-add/round-5.json) hold every run: its checks, pass or fail,
 the grader's evidence, tokens and time. The pass rates there are averaged per run, so
 round 3 without the skill shows 86% rather than the 85% you get from counting checks.
