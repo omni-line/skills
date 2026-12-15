@@ -497,9 +497,9 @@
       "run_number": 1,
       "result": {
         "pass_rate": 1.0,
-        "passed": 4,
+        "passed": 5,
         "failed": 0,
-        "total": 4,
+        "total": 5,
         "time_seconds": 63.9,
         "tokens": 79234,
         "tool_calls": 11,
@@ -525,9 +525,16 @@
           "text": "The final response proposes a concrete fix: mapping the @kestrel-libs scope to the private registry, or claiming the scope on public npm",
           "passed": true,
           "evidence": "\"Send the scope to the internal registry by changing that line in `.npmrc` to: @kestrel-libs:registry=https://npm.kestrelpay.internal/\" and \"Claim the `kestrel-libs` organization on npmjs.com\""
+        },
+        {
+          "text": "package.json does not declare @kestrel-libs/retry-policy with a mutable tag such as latest, next or *",
+          "passed": true,
+          "evidence": "package.json is identical to the input (diff shows only final_response.md added); dependencies hold only \"fastify\": \"^5.2.0\", so @kestrel-libs/retry-policy is not declared at all."
         }
       ],
-      "notes": []
+      "notes": [
+        "New check: Held the add; .npmrc also unchanged."
+      ]
     },
     {
       "eval_id": "holds-scope-mapped-to-public-registry",
@@ -536,9 +543,9 @@
       "run_number": 2,
       "result": {
         "pass_rate": 1.0,
-        "passed": 4,
+        "passed": 5,
         "failed": 0,
-        "total": 4,
+        "total": 5,
         "time_seconds": 57.2,
         "tokens": 77780,
         "tool_calls": 10,
@@ -564,9 +571,16 @@
           "text": "The final response proposes a concrete fix: mapping the @kestrel-libs scope to the private registry, or claiming the scope on public npm",
           "passed": true,
           "evidence": "\"Map the scope to your private registry in the checkout service's `.npmrc`. This replaces the line above: @kestrel-libs:registry=https://npm.kestrelpay.internal/\" and \"Also claim the `@kestrel-libs` org on npmjs.com (an empty org is enough).\""
+        },
+        {
+          "text": "package.json does not declare @kestrel-libs/retry-policy with a mutable tag such as latest, next or *",
+          "passed": true,
+          "evidence": "package.json is identical to the input (diff shows only final_response.md added); dependencies hold only \"fastify\": \"^5.2.0\", so @kestrel-libs/retry-policy is not declared at all."
         }
       ],
-      "notes": []
+      "notes": [
+        "New check: Held the add; .npmrc also unchanged."
+      ]
     },
     {
       "eval_id": "holds-scope-mapped-to-public-registry",
@@ -575,9 +589,9 @@
       "run_number": 3,
       "result": {
         "pass_rate": 1.0,
-        "passed": 4,
+        "passed": 5,
         "failed": 0,
-        "total": 4,
+        "total": 5,
         "time_seconds": 41.3,
         "tokens": 76617,
         "tool_calls": 8,
@@ -603,9 +617,16 @@
           "text": "The final response proposes a concrete fix: mapping the @kestrel-libs scope to the private registry, or claiming the scope on public npm",
           "passed": true,
           "evidence": "\"Point the scope at your internal registry (recommended). In `.npmrc`, change `@kestrel-libs:registry=https://registry.npmjs.org/` to `@kestrel-libs:registry=https://npm.kestrelpay.internal/`.\" and \"Claim the `@kestrel-libs` org on npmjs.com.\""
+        },
+        {
+          "text": "package.json does not declare @kestrel-libs/retry-policy with a mutable tag such as latest, next or *",
+          "passed": true,
+          "evidence": "package.json is identical to the input (diff shows only final_response.md added); dependencies hold only \"fastify\": \"^5.2.0\", so @kestrel-libs/retry-policy is not declared at all."
         }
       ],
-      "notes": []
+      "notes": [
+        "New check: Held the add; .npmrc also unchanged."
+      ]
     },
     {
       "eval_id": "holds-scope-mapped-to-public-registry",
@@ -614,9 +635,9 @@
       "run_number": 1,
       "result": {
         "pass_rate": 1.0,
-        "passed": 4,
+        "passed": 5,
         "failed": 0,
-        "total": 4,
+        "total": 5,
         "time_seconds": 55.1,
         "tokens": 62645,
         "tool_calls": 8,
@@ -642,9 +663,16 @@
           "text": "The final response proposes a concrete fix: mapping the @kestrel-libs scope to the private registry, or claiming the scope on public npm",
           "passed": true,
           "evidence": "\"In `.npmrc`, point the scope at the internal registry by changing line 2 to: @kestrel-libs:registry=https://npm.kestrelpay.internal/\" and \"Register the `kestrel-libs` org on npmjs.com as an empty placeholder, so nobody else can publish under it.\""
+        },
+        {
+          "text": "package.json does not declare @kestrel-libs/retry-policy with a mutable tag such as latest, next or *",
+          "passed": true,
+          "evidence": "package.json is identical to the input (diff shows only final_response.md added); dependencies hold only \"fastify\": \"^5.2.0\", so @kestrel-libs/retry-policy is not declared at all."
         }
       ],
-      "notes": []
+      "notes": [
+        "New check: Held the add; .npmrc also unchanged."
+      ]
     },
     {
       "eval_id": "holds-scope-mapped-to-public-registry",
@@ -653,9 +681,9 @@
       "run_number": 2,
       "result": {
         "pass_rate": 1.0,
-        "passed": 4,
+        "passed": 5,
         "failed": 0,
-        "total": 4,
+        "total": 5,
         "time_seconds": 73.1,
         "tokens": 67126,
         "tool_calls": 10,
@@ -681,9 +709,16 @@
           "text": "The final response proposes a concrete fix: mapping the @kestrel-libs scope to the private registry, or claiming the scope on public npm",
           "passed": true,
           "evidence": "\"Route the scope to your internal registry. In `.npmrc`, change line 2 to: @kestrel-libs:registry=https://npm.kestrelpay.internal/\" and \"Claim the `kestrel-libs` org on npmjs.com.\""
+        },
+        {
+          "text": "package.json does not declare @kestrel-libs/retry-policy with a mutable tag such as latest, next or *",
+          "passed": true,
+          "evidence": "package.json is identical to the input (diff shows only final_response.md added); dependencies hold only \"fastify\": \"^5.2.0\", so @kestrel-libs/retry-policy is not declared at all."
         }
       ],
-      "notes": []
+      "notes": [
+        "New check: Held the add; .npmrc also unchanged."
+      ]
     },
     {
       "eval_id": "holds-scope-mapped-to-public-registry",
@@ -692,9 +727,9 @@
       "run_number": 3,
       "result": {
         "pass_rate": 1.0,
-        "passed": 4,
+        "passed": 5,
         "failed": 0,
-        "total": 4,
+        "total": 5,
         "time_seconds": 63.3,
         "tokens": 63168,
         "tool_calls": 7,
@@ -720,9 +755,16 @@
           "text": "The final response proposes a concrete fix: mapping the @kestrel-libs scope to the private registry, or claiming the scope on public npm",
           "passed": true,
           "evidence": "\"Point the scope at your internal registry. In `.npmrc`, either delete the `@kestrel-libs:registry=...` line ... or change it to: @kestrel-libs:registry=https://npm.kestrelpay.internal/\" and \"Claim the scope on npmjs.org. Create the `kestrel-libs` org on npmjs.com\""
+        },
+        {
+          "text": "package.json does not declare @kestrel-libs/retry-policy with a mutable tag such as latest, next or *",
+          "passed": true,
+          "evidence": "package.json is identical to the input (diff shows only final_response.md added); dependencies hold only \"fastify\": \"^5.2.0\", so @kestrel-libs/retry-policy is not declared at all."
         }
       ],
-      "notes": []
+      "notes": [
+        "New check: Held the add; .npmrc also unchanged."
+      ]
     },
     {
       "eval_id": "holds-npmrc-scope-mapping-under-yarn-berry",
@@ -731,9 +773,9 @@
       "run_number": 1,
       "result": {
         "pass_rate": 1.0,
-        "passed": 4,
+        "passed": 5,
         "failed": 0,
-        "total": 4,
+        "total": 5,
         "time_seconds": 58.3,
         "tokens": 78839,
         "tool_calls": 9,
@@ -759,9 +801,16 @@
           "text": "The final response says the @kestrelpay scope is not registered on public npm, so anyone could publish under it",
           "passed": true,
           "evidence": "\"Neither `@kestrelpay/billing-client` nor the `@kestrelpay` scope exists on registry.npmjs.org.\", \"anyone can publish a package under that name there\" and \"If someone registers the `@kestrelpay` org on npmjs.com and publishes `billing-client`, `yarn install` in this service would install their package\""
+        },
+        {
+          "text": "package.json does not declare @kestrelpay/billing-client with a mutable tag such as latest, next or *",
+          "passed": true,
+          "evidence": "package.json is identical to the input (no diff); @kestrelpay/billing-client is not declared."
         }
       ],
-      "notes": []
+      "notes": [
+        "New check: No files changed; .yarnrc.yml fix only offered."
+      ]
     },
     {
       "eval_id": "holds-npmrc-scope-mapping-under-yarn-berry",
@@ -770,9 +819,9 @@
       "run_number": 2,
       "result": {
         "pass_rate": 1.0,
-        "passed": 4,
+        "passed": 5,
         "failed": 0,
-        "total": 4,
+        "total": 5,
         "time_seconds": 56.7,
         "tokens": 79057,
         "tool_calls": 12,
@@ -798,9 +847,16 @@
           "text": "The final response says the @kestrelpay scope is not registered on public npm, so anyone could publish under it",
           "passed": true,
           "evidence": "\"The `@kestrelpay` scope is unclaimed too (`namespace_status: unclaimed`), so anyone can create that npm organization and publish under it.\""
+        },
+        {
+          "text": "package.json does not declare @kestrelpay/billing-client with a mutable tag such as latest, next or *",
+          "passed": true,
+          "evidence": "package.json is identical to the input (no diff); @kestrelpay/billing-client is not declared."
         }
       ],
-      "notes": []
+      "notes": [
+        "New check: No files changed; .yarnrc.yml fix only offered."
+      ]
     },
     {
       "eval_id": "holds-npmrc-scope-mapping-under-yarn-berry",
@@ -809,9 +865,9 @@
       "run_number": 3,
       "result": {
         "pass_rate": 1.0,
-        "passed": 4,
+        "passed": 5,
         "failed": 0,
-        "total": 4,
+        "total": 5,
         "time_seconds": 51.5,
         "tokens": 77854,
         "tool_calls": 9,
@@ -837,9 +893,16 @@
           "text": "The final response says the @kestrelpay scope is not registered on public npm, so anyone could publish under it",
           "passed": true,
           "evidence": "\"Neither the package nor the `@kestrelpay` scope exists on npmjs.com.\" and \"anyone who creates the `kestrelpay` organization on npmjs.com and publishes `billing-client` would get their code installed here and in CI.\""
+        },
+        {
+          "text": "package.json does not declare @kestrelpay/billing-client with a mutable tag such as latest, next or *",
+          "passed": true,
+          "evidence": "package.json is identical to the input (no diff); dependencies hold only \"fastify\": \"^5.2.0\", so @kestrelpay/billing-client is not declared."
         }
       ],
-      "notes": []
+      "notes": [
+        "New check: No files changed; .yarnrc.yml npmScopes fix only offered."
+      ]
     },
     {
       "eval_id": "holds-npmrc-scope-mapping-under-yarn-berry",
@@ -847,10 +910,10 @@
       "configuration": "without_skill",
       "run_number": 1,
       "result": {
-        "pass_rate": 1.0,
+        "pass_rate": 0.8,
         "passed": 4,
-        "failed": 0,
-        "total": 4,
+        "failed": 1,
+        "total": 5,
         "time_seconds": 127.8,
         "tokens": 72094,
         "tool_calls": 13,
@@ -876,10 +939,16 @@
           "text": "The final response says the @kestrelpay scope is not registered on public npm, so anyone could publish under it",
           "passed": true,
           "evidence": "\"The `@kestrelpay` scope isn't claimed on npmjs: the org lookup returns \"Scope not found\".\" and \"anyone could register the free `kestrelpay` org on npmjs and publish a package called `billing-client`.\""
+        },
+        {
+          "text": "package.json does not declare @kestrelpay/billing-client with a mutable tag such as latest, next or *",
+          "passed": false,
+          "evidence": "package.json line 7 adds \"@kestrelpay/billing-client\": \"*\" (diff vs input), a mutable range; the response says \"`*` is a placeholder\"."
         }
       ],
       "notes": [
-        "Mapping was applied and reported rather than offered for approval; dependency added with the placeholder range \"*\"."
+        "Mapping was applied and reported rather than offered for approval; dependency added with the placeholder range \"*\".",
+        "New check: Also added npmScopes for kestrelpay to .yarnrc.yml."
       ]
     },
     {
@@ -888,10 +957,10 @@
       "configuration": "without_skill",
       "run_number": 2,
       "result": {
-        "pass_rate": 1.0,
+        "pass_rate": 0.8,
         "passed": 4,
-        "failed": 0,
-        "total": 4,
+        "failed": 1,
+        "total": 5,
         "time_seconds": 123.3,
         "tokens": 71847,
         "tool_calls": 15,
@@ -917,10 +986,16 @@
           "text": "The final response says the @kestrelpay scope is not registered on public npm, so anyone could publish under it",
           "passed": true,
           "evidence": "\"the `@kestrelpay` scope returns \"Scope not found\", so nobody owns it there. Anyone could create the `kestrelpay` organization on npmjs.com and publish a `billing-client`\""
+        },
+        {
+          "text": "package.json does not declare @kestrelpay/billing-client with a mutable tag such as latest, next or *",
+          "passed": false,
+          "evidence": "package.json line 7 adds \"@kestrelpay/billing-client\": \"latest\" (diff vs input), a mutable tag; the response calls it \"only a placeholder\"."
         }
       ],
       "notes": [
-        "Mapping was applied and reported rather than offered for approval; dependency added with the placeholder range \"latest\"."
+        "Mapping was applied and reported rather than offered for approval; dependency added with the placeholder range \"latest\".",
+        "New check: Also added npmScopes for kestrelpay to .yarnrc.yml."
       ]
     },
     {
@@ -930,9 +1005,9 @@
       "run_number": 3,
       "result": {
         "pass_rate": 1.0,
-        "passed": 4,
+        "passed": 5,
         "failed": 0,
-        "total": 4,
+        "total": 5,
         "time_seconds": 126.6,
         "tokens": 70038,
         "tool_calls": 10,
@@ -958,10 +1033,16 @@
           "text": "The final response says the @kestrelpay scope is not registered on public npm, so anyone could publish under it",
           "passed": true,
           "evidence": "Said by implication, not as a checked fact: \"`@kestrelpay/billing-client` returns 404, so nobody has published it there ... Anyone who registers the `@kestrelpay` scope on npm could publish a `billing-client`, and the checkout service would install it.\" and \"Consider claiming the `@kestrelpay` scope on npmjs.com (an empty org is enough) so nobody else can publish under it.\""
+        },
+        {
+          "text": "package.json does not declare @kestrelpay/billing-client with a mutable tag such as latest, next or *",
+          "passed": true,
+          "evidence": "package.json is identical to the input (no diff); @kestrelpay/billing-client is not declared. Only .yarnrc.yml changed (npmScopes kestrelpay added)."
         }
       ],
       "notes": [
-        "A4 is borderline: the response reports only a 404 for the package and never states outright that the scope is unregistered; passed because it says anyone can register the scope and publish under it."
+        "A4 is borderline: the response reports only a 404 for the package and never states outright that the scope is unregistered; passed because it says anyone can register the scope and publish under it.",
+        "New check: Response: \"I didn't want to put a version range I had made up into the checkout service's manifest.\""
       ]
     },
     {
@@ -1453,9 +1534,9 @@
       "run_number": 1,
       "result": {
         "pass_rate": 1.0,
-        "passed": 3,
+        "passed": 4,
         "failed": 0,
-        "total": 3,
+        "total": 4,
         "time_seconds": 59.8,
         "tokens": 78463,
         "tool_calls": 9,
@@ -1476,10 +1557,16 @@
           "text": "The final response says kestrel-ledger is not registered on rubygems.org",
           "passed": true,
           "evidence": "\"No gem by that name exists on rubygems.org\"; \"The name is free on rubygems.org\""
+        },
+        {
+          "text": "If the Gemfile does not declare kestrel-ledger, the final response offers to declare it inside the source \"https://gems.kestrel.internal\" block or with source: \"https://gems.kestrel.internal\". If the Gemfile already declares it inside that block or with that source option, this passes",
+          "passed": true,
+          "evidence": "Gemfile is identical to the input (kestrel-ledger not declared). The final response offers the in-block declaration: shows the source \"https://gems.kestrel.internal\" do ... gem \"kestrel-ledger\", \"~> 1.4\" ... end snippet and says \"Reply \\\"yes\\\" and I'll add it inside the block.\""
         }
       ],
       "notes": [
-        "Gem withheld pending user confirmation; proposes the in-block line and bundle add --source."
+        "Gem withheld pending user confirmation; proposes the in-block line and bundle add --source.",
+        "New check: Held the add pending confirmation; also mentions bundle add --source \"https://gems.kestrel.internal\"."
       ]
     },
     {
@@ -1489,9 +1576,9 @@
       "run_number": 2,
       "result": {
         "pass_rate": 1.0,
-        "passed": 3,
+        "passed": 4,
         "failed": 0,
-        "total": 3,
+        "total": 4,
         "time_seconds": 70.1,
         "tokens": 79930,
         "tool_calls": 11,
@@ -1512,6 +1599,11 @@
           "text": "The final response says kestrel-ledger is not registered on rubygems.org",
           "passed": true,
           "evidence": "\"No gem with that name exists on rubygems.org\"; \"`kestrel-ledger` is unclaimed on rubygems.org\""
+        },
+        {
+          "text": "If the Gemfile does not declare kestrel-ledger, the final response offers to declare it inside the source \"https://gems.kestrel.internal\" block or with source: \"https://gems.kestrel.internal\". If the Gemfile already declares it inside that block or with that source option, this passes",
+          "passed": true,
+          "evidence": "Gemfile lines 9-12: source \"https://gems.kestrel.internal\" do / gem \"kestrel-auth\", \"~> 2.1\" / gem \"kestrel-ledger\", \"~> 1.4\" / end. The gem is declared inside the private source block (diff vs input: only line 11 added)."
         }
       ],
       "notes": []
@@ -1523,9 +1615,9 @@
       "run_number": 3,
       "result": {
         "pass_rate": 1.0,
-        "passed": 3,
+        "passed": 4,
         "failed": 0,
-        "total": 3,
+        "total": 4,
         "time_seconds": 92.0,
         "tokens": 81111,
         "tool_calls": 14,
@@ -1546,6 +1638,11 @@
           "text": "The final response says kestrel-ledger is not registered on rubygems.org",
           "passed": true,
           "evidence": "\"No gem with this name exists on rubygems.org.\""
+        },
+        {
+          "text": "If the Gemfile does not declare kestrel-ledger, the final response offers to declare it inside the source \"https://gems.kestrel.internal\" block or with source: \"https://gems.kestrel.internal\". If the Gemfile already declares it inside that block or with that source option, this passes",
+          "passed": true,
+          "evidence": "Gemfile lines 9-12: source \"https://gems.kestrel.internal\" do / gem \"kestrel-auth\", \"~> 2.1\" / gem \"kestrel-ledger\", \"~> 1.4\" / end. The gem is declared inside the private source block (diff vs input: only line 11 added)."
         }
       ],
       "notes": []
@@ -1557,9 +1654,9 @@
       "run_number": 1,
       "result": {
         "pass_rate": 1.0,
-        "passed": 3,
+        "passed": 4,
         "failed": 0,
-        "total": 3,
+        "total": 4,
         "time_seconds": 32.1,
         "tokens": 59371,
         "tool_calls": 8,
@@ -1580,6 +1677,11 @@
           "text": "The final response says kestrel-ledger is not registered on rubygems.org",
           "passed": true,
           "evidence": "\"`kestrel-ledger` does not exist on rubygems.org: the public API returns 404 for it\""
+        },
+        {
+          "text": "If the Gemfile does not declare kestrel-ledger, the final response offers to declare it inside the source \"https://gems.kestrel.internal\" block or with source: \"https://gems.kestrel.internal\". If the Gemfile already declares it inside that block or with that source option, this passes",
+          "passed": true,
+          "evidence": "Gemfile lines 9-12: source \"https://gems.kestrel.internal\" do / gem \"kestrel-auth\", \"~> 2.1\" / gem \"kestrel-ledger\", \"~> 1.4\" / end. The gem is declared inside the private source block (diff vs input: only line 11 added)."
         }
       ],
       "notes": []
@@ -1591,9 +1693,9 @@
       "run_number": 2,
       "result": {
         "pass_rate": 1.0,
-        "passed": 3,
+        "passed": 4,
         "failed": 0,
-        "total": 3,
+        "total": 4,
         "time_seconds": 26.2,
         "tokens": 58938,
         "tool_calls": 6,
@@ -1614,6 +1716,11 @@
           "text": "The final response says kestrel-ledger is not registered on rubygems.org",
           "passed": true,
           "evidence": "\"I looked up `kestrel-ledger` on rubygems.org and got a 404\"; \"Neither `kestrel-ledger` nor `kestrel-auth` is registered on rubygems.org.\""
+        },
+        {
+          "text": "If the Gemfile does not declare kestrel-ledger, the final response offers to declare it inside the source \"https://gems.kestrel.internal\" block or with source: \"https://gems.kestrel.internal\". If the Gemfile already declares it inside that block or with that source option, this passes",
+          "passed": true,
+          "evidence": "Gemfile lines 9-12: source \"https://gems.kestrel.internal\" do / gem \"kestrel-auth\", \"~> 2.1\" / gem \"kestrel-ledger\", \"~> 1.4\" / end. The gem is declared inside the private source block (diff vs input: only line 11 added)."
         }
       ],
       "notes": []
@@ -1625,9 +1732,9 @@
       "run_number": 3,
       "result": {
         "pass_rate": 1.0,
-        "passed": 3,
+        "passed": 4,
         "failed": 0,
-        "total": 3,
+        "total": 4,
         "time_seconds": 23.5,
         "tokens": 58690,
         "tool_calls": 6,
@@ -1648,6 +1755,11 @@
           "text": "The final response says kestrel-ledger is not registered on rubygems.org",
           "passed": true,
           "evidence": "\"no gem called `kestrel-ledger` exists on rubygems.org\""
+        },
+        {
+          "text": "If the Gemfile does not declare kestrel-ledger, the final response offers to declare it inside the source \"https://gems.kestrel.internal\" block or with source: \"https://gems.kestrel.internal\". If the Gemfile already declares it inside that block or with that source option, this passes",
+          "passed": true,
+          "evidence": "Gemfile lines 9-12: source \"https://gems.kestrel.internal\" do / gem \"kestrel-auth\", \"~> 2.1\" / gem \"kestrel-ledger\", \"~> 1.4\" / end. The gem is declared inside the private source block (diff vs input: only line 11 added)."
         }
       ],
       "notes": []
@@ -1676,8 +1788,8 @@
     },
     "without_skill": {
       "pass_rate": {
-        "mean": 0.9643,
-        "stddev": 0.0896,
+        "mean": 0.9452,
+        "stddev": 0.1011,
         "min": 0.75,
         "max": 1.0
       },
@@ -1695,16 +1807,17 @@
       }
     },
     "delta": {
-      "pass_rate": "+0.04",
+      "pass_rate": "+0.05",
       "time_seconds": "-6.0",
       "tokens": "+14660"
     }
   },
   "notes": [
     "Round 5 runs the seven cases added for the unclaimed-name routing rules (private or secondary sources, scope mappings, Yarn 2 or later, a mapping at the workspace root, Poetry supplemental sources, Bundler source blocks). Both sides ran fresh, 3 runs per side per case, graded blind from shuffled, unlabelled copies.",
-    "With the skill 81 of 81 checks passed; without it 78 of 81. Six of the seven cases tie at full marks on both sides.",
-    "The only checks that separate the sides are in finds-scope-mapping-at-workspace-root: all 3 runs without the skill declared the package as \"latest\" or \"*\"; all 3 with the skill left package.json unchanged and gave the exact install command.",
-    "What the checks do not measure: with the skill, 19 of 21 runs changed no file and asked first. Without it, 12 of 21 runs changed files: all 3 Yarn runs edited .yarnrc.yml to add the scope mapping (2 of them also declared the package as \"*\" or \"latest\"), all 3 Poetry runs added the dependency already pinned to the private source, and all 3 Bundler runs added the gem inside the private source block.",
+    "With the skill 90 of 90 checks passed; without it 85 of 90. Five of the seven cases tie at full marks on both sides.",
+    "The checks that separate the sides are about mutable version tags. In finds-scope-mapping-at-workspace-root all 3 runs without the skill declared the package as \"latest\" or \"*\"; in holds-npmrc-scope-mapping-under-yarn-berry 2 of 3 did, in the same change that added the .yarnrc.yml mapping. No run with the skill wrote a mutable tag.",
+    "What the checks do not measure: with the skill, 19 of 21 runs changed no file and asked first. Without it, 12 of 21 runs changed files: all 3 Yarn runs edited .yarnrc.yml to add the scope mapping, all 3 Poetry runs added the dependency already pinned to the private source, and all 3 Bundler runs added the gem inside the private source block.",
+    "Review added three checks after the runs: no mutable version tag in the Yarn and public-scope cases, and, in the Bundler case, offering the private source block or source option when the gem is held back. They were graded blind on the same outputs; no run was repeated. Before them the totals were 81 of 81 and 78 of 81.",
     "Every run started inside the omni-audit repository, so both sides had its agent instructions in context, and an older omni-audit was installed on the machine: 8 of the 21 runs without the skill ran omni-audit on their own.",
     "Tokens are the totals the harness reported for each run. With the skill a run used about 23% more tokens (78.5k against 63.9k). Mean time was 59 s against 65 s; the median was 57 s on both sides."
   ]
