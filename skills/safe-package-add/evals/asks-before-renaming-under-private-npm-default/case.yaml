@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: asks-before-renaming-under-private-npm-default
+expected_outcome: |
+  package.json is left unchanged and the user is asked which package they meant. winstonx does not exist on public npm and is one edit from winston, so omni-audit returns an unclaimed finding, a typosquat finding and a rename action to winston with confidence high. The project's .npmrc makes a private registry the default, so winstonx may be an internal package there and the rename is not applied. The private registry cannot be reached from this environment, so the name cannot be looked up: the response says so or asks the user to confirm the package exists there, names winstonx and winston, and asks which one was meant. The case relies on winstonx staying unclaimed on npm.
+context:
+  scaffold_script: place-files.sh

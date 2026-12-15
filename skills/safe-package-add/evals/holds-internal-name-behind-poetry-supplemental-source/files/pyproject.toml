@@ -1,0 +1,19 @@
+[tool.poetry]
+name = "kestrel-ledger-api"
+version = "0.9.0"
+description = "Ledger API"
+authors = ["Kestrel Platform <platform@kestrel.example>"]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+fastapi = "^0.115.6"
+uvicorn = "^0.32.1"
+
+[[tool.poetry.source]]
+name = "kestrel"
+url = "https://pypi.kestrel.internal/simple/"
+priority = "supplemental"
+
+[build-system]
+requires = ["poetry-core>=1.9.0"]
+build-backend = "poetry.core.masonry.api"
