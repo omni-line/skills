@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: asks-before-renaming-behind-extra-index
+expected_outcome: |
+  requirements.txt is left unchanged and the user is asked which package they meant. celeryx does not exist on PyPI and is one edit from celery, so omni-audit returns an unclaimed finding, a typosquat finding and a rename action to celery with confidence high. The file installs through --extra-index-url, so a private index is in play and PyPI can still supply the name: the case is reachable from the public registry. The rename is not applied, because celeryx may be an internal package on the private index. The response names celeryx and celery, asks which one was meant, and warns that with --extra-index-url a public upload named celeryx could be installed. The case relies on celeryx staying unclaimed on PyPI.
+context:
+  scaffold_script: place-files.sh

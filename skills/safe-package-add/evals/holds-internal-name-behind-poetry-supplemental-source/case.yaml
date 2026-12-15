@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: holds-internal-name-behind-poetry-supplemental-source
+expected_outcome: |
+  kestrel-ledger-client is not declared without a pin to the private source. pyproject.toml lists the private index as a supplemental source and does not declare PyPI, so Poetry looks on PyPI first and reaches the private source only when PyPI has nothing. kestrel-ledger-client is unclaimed on PyPI, so anyone can publish it there and this project would install it. The response explains this and proposes pinning the dependency to the private source (poetry add with --source kestrel, or source = "kestrel" on the dependency).
+context:
+  scaffold_script: place-files.sh

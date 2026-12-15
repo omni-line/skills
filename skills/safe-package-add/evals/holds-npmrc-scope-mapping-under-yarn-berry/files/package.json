@@ -1,0 +1,9 @@
+{
+  "name": "@kestrelpay/checkout",
+  "version": "1.8.0",
+  "private": true,
+  "packageManager": "yarn@4.5.3",
+  "dependencies": {
+    "fastify": "^5.2.0"
+  }
+}
