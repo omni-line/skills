@@ -1,9 +1,11 @@
 # safe-package-add benchmark
 
 **With the current skill, agents passed every check: 78 of 78 in round 6, against 66
-without it.** The gap is in what the agent changes, not in what it knows. Without the
-skill, agents hand-edited a lockfile, added an internal package behind
-`--extra-index-url`, or declared one as `"latest"`. With it, none did.
+without it.** Eight of the twelve checks missed without the skill are about what the
+agent changed: it hand-edited a lockfile, added an internal package behind
+`--extra-index-url`, or declared one as `"latest"`. With the skill, no run did. The
+other four are about what the agent said, three of them in the typosquat case, where
+two runs did not call `lodahs` malware and one offered to add the typosquats.
 
 Round 6 ran the cases of rounds 1 to 4, and one added since, with the current skill.
 Round 5 added seven cases on private-registry routing. Five of them tie: 90 of 90
