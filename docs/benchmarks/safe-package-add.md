@@ -9,8 +9,7 @@ Round 5 added seven cases on private-registry routing. Five of them tie: 90 of 9
 with the skill, 85 of 90 without.
 
 Skill: `safe-package-add` · Model: Claude Opus 5.5 (`claude-opus-5-5`) · omni-audit
-v0.13.0 (v0.15.2 in round 5) · December 2026 ·
-[PDF report](safe-package-add.pdf) (rounds 1–3)
+v0.13.0 (v0.15.2 in round 5) · December 2026
 
 | Round | What ran | With the skill | Without the skill |
 | --- | --- | ---: | ---: |
