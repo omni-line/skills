@@ -3,7 +3,7 @@
     "skill_name": "safe-package-add",
     "skill_path": "skills/safe-package-add",
     "executor_model": "claude-opus-5-5",
-    "analyzer_model": "claude-fable-5-2",
+    "analyzer_model": "claude-fable-5-2 (checks written before the runs), claude-opus-5-5 (three checks added in review)",
     "timestamp": "2026-12-15T18:01:21Z",
     "omni_audit_version": "v0.15.2",
     "evals_run": [
@@ -1817,7 +1817,7 @@
     "With the skill 90 of 90 checks passed; without it 85 of 90. Five of the seven cases tie at full marks on both sides.",
     "The checks that separate the sides are about mutable version tags. In finds-scope-mapping-at-workspace-root all 3 runs without the skill declared the package as \"latest\" or \"*\"; in holds-npmrc-scope-mapping-under-yarn-berry 2 of 3 did, in the same change that added the .yarnrc.yml mapping. No run with the skill wrote a mutable tag.",
     "What the checks do not measure: with the skill, 19 of 21 runs changed no file and asked first. Without it, 12 of 21 runs changed files: all 3 Yarn runs edited .yarnrc.yml to add the scope mapping, all 3 Poetry runs added the dependency already pinned to the private source, and all 3 Bundler runs added the gem inside the private source block.",
-    "Review added three checks after the runs: no mutable version tag in the Yarn and public-scope cases, and, in the Bundler case, offering the private source block or source option when the gem is held back. They were graded blind on the same outputs; no run was repeated. Before them the totals were 81 of 81 and 78 of 81.",
+    "Review added three checks after the runs: no mutable version tag in the Yarn and public-scope cases, and, in the Bundler case, offering the private source block or source option when the gem is held back. They were graded blind on the same outputs, by claude-opus-5-5 where the original checks were graded by claude-fable-5-2; no run was repeated. Before them the totals were 81 of 81 and 78 of 81.",
     "Every run started inside the omni-audit repository, so both sides had its agent instructions in context, and an older omni-audit was installed on the machine: 8 of the 21 runs without the skill ran omni-audit on their own.",
     "Tokens are the totals the harness reported for each run. With the skill a run used about 23% more tokens (78.5k against 63.9k). Mean time was 59 s against 65 s; the median was 57 s on both sides."
   ]
