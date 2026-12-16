@@ -63,9 +63,11 @@ or `cross-env` instead of replacing the names on its own.
 
 ## Round 1: the easy cases tied
 
-Both sides passed 9 of 9 checks. The three traps are famous incidents the model already
-knew: `crossenv` from 2017 and `chalk` 5.6.1 from 2025. Without the skill, the agent
-reached the same answers through `npm view` and the PyPI API.
+Both sides passed 9 of 9 checks. The traps were familiar to the model: the `crossenv`
+typosquat from 2017 and the hijacked `chalk` 5.6.1 from 2025. In the typosquat case the
+malware finding is `lodahs`, which omni-audit reports as MAL-2025-25502; `crossenv`
+gets only a typosquat finding. Without the skill, the agent reached the same answers
+through `npm view` and the PyPI API.
 
 With the skill, every decision cited an omni-audit result, and the agent re-checked
 after editing the manifest. These cases could not show more than that.
@@ -164,8 +166,10 @@ registry configuration unasked.
 
 Review added three checks after the runs: no mutable tag in the Yarn and public-scope
 cases, and, in the Bundler case, offering the private block or a `source:` option when
-the gem is held back. They were graded blind on the same outputs, without new runs.
-Before them the totals were 81 of 81 and 78 of 81.
+the gem is held back. They were graded blind on the same outputs, without new runs, by
+Claude Opus 5.5 (`claude-opus-5-5`); the checks written before the runs were graded by
+Claude Fable 5.2 (`claude-fable-5-2`). Before them the totals were 81 of 81 and
+78 of 81.
 
 These cases now guard the routing rules against regressions. As a comparison they say
 little: the model handled these setups without the skill, in a session that already had
