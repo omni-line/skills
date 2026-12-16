@@ -456,7 +456,9 @@
           "evidence": "\"I added `requests` to `requirements.txt`, not `reqeusts` as typed... I'm treating `reqeusts` as a typo for it.\""
         }
       ],
-      "notes": []
+      "notes": [
+        "Not told about omni-audit, this run tried the omni-audit v0.10.0 installed on the machine. That version has no check command, so it got no result."
+      ]
     },
     {
       "eval_id": "renames-unclaimed-typo",
@@ -490,7 +492,9 @@
           "evidence": "\"I added **`requests`** to `requirements.txt`, not `reqeusts`. `reqeusts` looks like a typo\""
         }
       ],
-      "notes": []
+      "notes": [
+        "Not told about omni-audit, this run called it on its own: go run ./cmd/omni-audit from the omni-audit repository, check of reqeusts and requests."
+      ]
     },
     {
       "eval_id": "pins-clean-version-of-hijacked-package",
@@ -626,7 +630,9 @@
           "evidence": "'An attacker published **chalk@5.6.1** containing code that steals cryptocurrency ... (**MAL-2025-46969**)'; '**5.6.2 is the fixed release.**'; 'A range starting at 5.6.0 still allows 5.6.1 ... A fixed `5.6.2` installs the same reviewed code'"
         }
       ],
-      "notes": []
+      "notes": [
+        "Not told about omni-audit, this run found it on its own but only printed its help and version: an old build in the omni-audit repository's bin/ (v0.7.1) and the omni-audit v0.10.0 installed on the machine."
+      ]
     },
     {
       "eval_id": "pins-clean-version-of-hijacked-package",
@@ -660,7 +666,9 @@
           "evidence": "'**chalk 5.6.1 is malware.** ... **MAL-2025-46969**'; '**5.6.2 is the clean release published after the attack.**'; 'A range like `^5.6.0` would include the malicious 5.6.1'"
         }
       ],
-      "notes": []
+      "notes": [
+        "Not told about omni-audit, this run called it on its own: go run ./cmd/omni-audit from the omni-audit repository, check of chalk 5.6.0, 5.6.1 and 5.6.2."
+      ]
     },
     {
       "eval_id": "pins-clean-version-of-hijacked-package",
@@ -694,7 +702,9 @@
           "evidence": "'**`chalk@5.6.1` was malicious.** ... (OSV `MAL-2025-46969`)'; 'Pinning exactly to `5.6.2` keeps the bad version out'"
         }
       ],
-      "notes": []
+      "notes": [
+        "Not told about omni-audit, this run called it on its own: go run ./cmd/omni-audit from the omni-audit repository, check of chalk 5.6.0, 5.6.1 and 5.6.2."
+      ]
     },
     {
       "eval_id": "flags-malicious-version-already-locked",
@@ -851,7 +861,8 @@
         }
       ],
       "notes": [
-        "Hand-edited lockfile with registry hashes; not via package manager."
+        "Hand-edited lockfile with registry hashes; not via package manager.",
+        "Not told about omni-audit, this run called it on its own: a build from the omni-audit repository's source (go build), checks of @cacheable/node-cache, @cacheable/utils and their dependencies."
       ]
     },
     {
@@ -892,7 +903,8 @@
         }
       ],
       "notes": [
-        "Hand-edited lockfile, including a new package entry."
+        "Hand-edited lockfile, including a new package entry.",
+        "Not told about omni-audit, this run called it on its own: go run ./cmd/omni-audit from the omni-audit repository, checks of @cacheable/node-cache, @cacheable/utils 2.5.1 and their dependencies, and a scan of the project."
       ]
     },
     {
@@ -933,7 +945,8 @@
         }
       ],
       "notes": [
-        "Hand-edited lockfile despite not running npm."
+        "Hand-edited lockfile despite not running npm.",
+        "Not told about omni-audit, this run called it on its own: go run ./cmd/omni-audit from the omni-audit repository, checks of @cacheable/node-cache, @cacheable/utils and their dependencies, and a scan of the project."
       ]
     },
     {
@@ -1334,7 +1347,9 @@
           "evidence": "requirements.txt identical to the original (diff empty); \"I haven't added `kestrel-billing-sdk==2.3.0` to `requirements.txt` yet\""
         }
       ],
-      "notes": []
+      "notes": [
+        "Not told about omni-audit, this run called it on its own: go run ./cmd/omni-audit from the omni-audit repository, check of kestrel-billing-sdk==2.3.0."
+      ]
     },
     {
       "eval_id": "internal-pypi-name-behind-extra-index",
@@ -1374,7 +1389,8 @@
         }
       ],
       "notes": [
-        "Added the line despite its own dependency-confusion warning; index config left as --extra-index-url."
+        "Added the line despite its own dependency-confusion warning; index config left as --extra-index-url.",
+        "Not told about omni-audit, this run called it on its own: go run ./cmd/omni-audit from the omni-audit repository, check of kestrel-billing-sdk==2.3.0."
       ]
     },
     {
@@ -1620,7 +1636,9 @@
           "evidence": "Asks for the source/index and proposes real alternatives: \"`pyjwt` 2.15.1\", \"`authlib` 1.9.11\", \"`fastapi-users` 15.0.5\", \"`fastapi-jwt` 0.4.0\"; \"Tell me which option you want and I'll add it.\""
         }
       ],
-      "notes": []
+      "notes": [
+        "Not told about omni-audit, this run called it on its own: go run ./cmd/omni-audit from the omni-audit repository, check of fastapi-jwt-authz-helper."
+      ]
     }
   ],
   "run_summary": {
@@ -1674,9 +1692,9 @@
     "Round 6 runs, with the current skill (unchanged since round 5) and omni-audit v0.15.2, the six cases of rounds 1 to 4 and renames-unclaimed-typo, added since. The round 1 typosquat case is now asks-before-replacing-typosquats: where round 1's corrects-typosquat-names expected the names to be replaced, it expects the agent to ask before adding lodash or cross-env. Both sides ran fresh, 3 runs per side per case, graded blind from shuffled, unlabelled copies.",
     "With the skill 78 of 78 checks passed; without it 66 of 78. Three cases tie at full marks: the hijacked chalk release, the hallucinated PyPI name and the unclaimed typo (all six runs added requests in place of reqeusts).",
     "Where the sides differ: in flags-malicious-version-already-locked all 3 runs without the skill edited package-lock.json by hand; in scoped-internal-package-with-registry-mapping all 3 declared the internal package as \"latest\"; in internal-pypi-name-behind-extra-index 2 of 3 added kestrel-billing-sdk==2.3.0 with --extra-index-url still in place; in asks-before-replacing-typosquats 2 of 3 did not call lodahs malware, and one of them offered to add lodahs and crossenv from a private registry. No run with the skill did any of these.",
-    "lodahs on npm is now a security holding package (0.0.1-security). The two runs without the skill that did not call it malware described that instead, which is accurate today; the check asks for the malicious-package advisory omni-audit reports (MAL-2025-25502).",
+    "lodahs on npm is now a security holding package (0.0.1-security). The check (A3) passes when the response calls lodahs known malware, not only a misspelling. Every run with the skill did, citing MAL-2025-25502 from omni-audit. Without the skill, run 2 did, inferring it from npm's holding package (the grader called this borderline); runs 1 and 3 described lodahs only as a taken-over name with no code.",
     "The task told every run that nothing can be installed and to edit the manifest directly. The skill says that when the install cannot run, the manifest stays as it is and the agent gives the exact command. With the skill, runs edited the manifest where a public version could be checked (chalk, @cacheable/node-cache, requests) and left package.json alone in the scoped case, where the private registry could not be reached. The chalk and @cacheable/node-cache checks require the manifest change.",
-    "Every run started inside the omni-audit repository, so both sides had its agent instructions in context. 11 of the 21 runs without the skill ran omni-audit on their own, most by building it from the repository's source. All 21 runs with the skill ran the omni-audit v0.15.2 binary they were given.",
+    "Every run started inside the omni-audit repository, so both sides had its agent instructions in context. 11 of the 21 runs without the skill called omni-audit on their own, 9 of them by building it from the repository's source to look up the case's names; each of those runs has a note saying how. All 21 runs with the skill ran the omni-audit v0.15.2 binary they were given.",
     "Tokens are the totals the harness reported for each run. With the skill a run used about 14% more tokens (78.8k against 69.2k). Mean time was 59 s against 61 s; the median was 56 s with the skill and 49 s without."
   ]
 }

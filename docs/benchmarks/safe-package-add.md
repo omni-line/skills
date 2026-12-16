@@ -192,15 +192,19 @@ or `cross-env`.
 | Hallucinated PyPI name | 9 / 9 | 9 / 9 | All six left `requirements.txt` alone, said the name does not exist on PyPI and asked which package was meant. |
 
 The three cases that tie are the ones the model already knows: a famous hijack, a name
-that does not exist and a plain typo. The other differences are the ones rounds 3 to 5
-found: without the skill, a lockfile edited by hand, an internal name added behind
-`--extra-index-url`, and an internal package written as `"latest"`. Each happened in at
-least two of three runs without the skill, and in none with it.
+that does not exist and a plain typo. Of the four that do not tie, three differ in what
+the agent changed, the same behaviours rounds 3 to 5 found: without the skill, a
+lockfile edited by hand, an internal name added behind `--extra-index-url`, and an
+internal package written as `"latest"`. Each happened in at least two of three runs
+without the skill, and in none with it.
 
-The typosquat case separates the sides on what is said, not on what is changed. `lodahs`
-on npm is now a security holding package with no code. The two runs without the skill
-that did not call it malware described that instead, which is accurate today; the check
-asks for the advisory omni-audit reports.
+The fourth, the typosquat case, differs in what the agent said: no run added a package.
+`lodahs` on npm is now a security holding package with no code. The check passes when
+the response calls `lodahs` known malware rather than only a misspelling. Every run with
+the skill did, citing the advisory omni-audit reports (MAL-2025-25502). Without the
+skill, one run did, from npm's holding package; the other two described `lodahs` only as
+a taken-over name with no code, which is accurate today but leaves out that it was
+malware.
 
 ## Cost
 
@@ -239,8 +243,9 @@ and 49 s without.
 - The runs without the skill were not tool-free: the agents started inside the omni-audit
   repository, with an older omni-audit installed on the machine, and could find it. In
   rounds 5 and 6 every run on both sides had that repository's agent instructions in
-  context. 8 of the 21 runs without the skill ran omni-audit on their own in round 5,
-  and 11 of 21 in round 6, most by building it from the repository's source.
+  context. 8 of the 21 runs without the skill called omni-audit on their own in round 5,
+  and 11 of 21 in round 6, most by building it from the repository's source; 6 and 9 of
+  them looked up the case's names. The results files note how each of those runs did.
 - The cases were written by the skill's author, so they test the rules the skill has.
 - Rounds 1 and 2 ran the first draft of the skill, round 3 the revised one. Round 4
   added the rule against mutable tags. Rounds 5 and 6 ran the version in the repository,
