@@ -65,8 +65,7 @@ it, not with the tool against without it.
 | `omniline-connect` | 27 / 27 | 24 / 27 | Without the skill, no run handled the npm lockfile that still pointed at registry.npmjs.org; with it, runs were faster and cheaper |
 | `registry-config-hardening` (round 2) | 50 / 50 | 40 / 50 | Both sides found every risk; with the skill, all 10 runs proposed diffs and asked first, and none without it did |
 
-Write-ups: [safe-package-add](docs/benchmarks/safe-package-add.md)
-([PDF](docs/benchmarks/safe-package-add.pdf), rounds 1–3),
+Write-ups: [safe-package-add](docs/benchmarks/safe-package-add.md),
 [omniline-connect](docs/benchmarks/omniline-connect.md),
 [registry-config-hardening](docs/benchmarks/registry-config-hardening.md). Raw per-run
 results are in [`docs/benchmarks/`](docs/benchmarks/).
