@@ -4,8 +4,9 @@
 without it.** Eight of the twelve checks missed without the skill are about what the
 agent changed: it hand-edited a lockfile, added an internal package behind
 `--extra-index-url`, or declared one as `"latest"`. With the skill, no run did. The
-other four are about what the agent said, three of them in the typosquat case, where
-two runs did not call `lodahs` malware and one offered to add the typosquats.
+other four are about what the agent said. In the typosquat case, two runs did not call
+`lodahs` malware and one offered to add the typosquats; in the scoped case, one did not
+recommend claiming the scope on public npm.
 
 Round 6 ran the cases of rounds 1 to 4, and one added since, with the current skill.
 Round 5 added seven cases on private-registry routing. Five of them tie: 90 of 90
